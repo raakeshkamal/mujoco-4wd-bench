@@ -1,0 +1,9 @@
+[project]
+name = "mujoco-4wd-bench"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "mujoco>=4.2.0",
+    "pygame-ce>=2.5.8",
+    "pyserial>=3.5",
+]

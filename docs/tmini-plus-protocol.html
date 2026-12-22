@@ -1,0 +1,1638 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sensor protocols — T-mini Plus lidar &amp; Yahboom IMU</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #526079;
+      --line: #cbd5e1;
+      --paper: #f4f7fc;
+      --card: #ffffff;
+      --blue: #175cd3;
+      --blue-soft: #eaf2ff;
+      --green: #067647;
+      --green-soft: #e9f8f0;
+      --orange: #b54708;
+      --orange-soft: #fff4e5;
+      --red: #b42318;
+      --red-soft: #fef0ef;
+      --purple: #5925dc;
+      --purple-soft: #f0ecff;
+      --teal: #0e7090;
+      --teal-soft: #e3f6fb;
+      --shadow: 0 8px 24px rgba(23, 32, 51, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 38px 0 64px;
+    }
+
+    header { margin-bottom: 18px; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 10px; font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.08; }
+    h2 { margin-bottom: 8px; font-size: 1.4rem; }
+    h3 { margin-bottom: 6px; font-size: 1.08rem; }
+    p { margin-bottom: 10px; }
+    .lede { max-width: 840px; color: var(--muted); font-size: 1.08rem; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.88rem; }
+
+    code, .mono {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    code {
+      background: #eef2f9;
+      border: 1px solid #dde5f0;
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 0.92em;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 18px 0 22px;
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 0;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 10px 16px;
+      border-radius: 10px 10px 0 0;
+      cursor: pointer;
+      margin-bottom: -2px;
+    }
+    .tab-btn:hover { color: var(--ink); background: #eaf1fb; }
+    .tab-btn.active {
+      color: var(--blue);
+      background: var(--card);
+      border-color: var(--line);
+      border-bottom: 2px solid var(--card);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .note {
+      background: #eef4ff;
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 12px 0;
+      color: #1c2a45;
+      font-size: 0.95rem;
+    }
+    .note.green { background: var(--green-soft); border-left-color: var(--green); color: #0a4a2e; }
+    .note.orange { background: var(--orange-soft); border-left-color: var(--orange); color: #5a2a06; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fbfcff;
+    }
+    .panel h3 { margin-bottom: 8px; }
+
+    /* byte strips */
+    .hex-groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: stretch;
+      margin: 10px 0 4px;
+    }
+    .seg {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 5px 7px 6px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #f8fafe;
+    }
+    .seg-cap {
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .seg-bytes { display: flex; gap: 4px; }
+    .byte {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 36px;
+      padding: 4px 4px 3px;
+      border-radius: 7px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .byte small {
+      font-family: Inter, sans-serif;
+      font-weight: 600;
+      font-size: 0.56rem;
+      opacity: 0.75;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .byte.off { opacity: 0.35; }
+    .b-ph   { background: #d5f3ee; color: #085a51; }
+    .b-ct   { background: #e9e2ff; color: #41239f; }
+    .b-lsn  { background: #dbe9ff; color: #1849ad; }
+    .b-fsa  { background: #ffe6cf; color: #934504; }
+    .b-lsa  { background: #d7f2de; color: #0e6631; }
+    .b-cs   { background: #ffdcdc; color: #991b1b; }
+    .b-int  { background: #fff0bf; color: #755700; }
+    .b-dlow { background: #dfe3ff; color: #2c3a9c; }
+    .b-dhi  { background: #d2eede; color: #185f30; }
+    .b-pre  { background: #e2e8f0; color: #334155; }
+
+    /* bit boxes */
+    .bits {
+      display: flex;
+      gap: 4px;
+      margin: 8px 0 4px;
+      flex-wrap: wrap;
+    }
+    .bitbox {
+      width: 38px;
+      text-align: center;
+      border-radius: 7px;
+      padding: 4px 0 3px;
+      border: 1px solid var(--line);
+      background: #f8fafe;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+    .bitbox span {
+      display: block;
+      font-family: Inter, sans-serif;
+      font-size: 0.58rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.1;
+    }
+    .bitbox.one { background: #f0ecff; border-color: #c9bcff; color: var(--purple); }
+    .bitbox.start { background: #fff0d9; border-color: #f2c27a; color: #8a4100; }
+
+    /* tables */
+    table.data {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin: 8px 0 4px;
+    }
+    table.data th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    table.data td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e6ecf4;
+      vertical-align: top;
+    }
+    table.data tr:last-child td { border-bottom: none; }
+    table.data td.num, table.data th.num { text-align: right; font-family: "SFMono-Regular", Consolas, monospace; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .badge.ok   { background: var(--green-soft); color: var(--green); }
+    .badge.bad  { background: var(--red-soft); color: var(--red); }
+    .badge.warn { background: var(--orange-soft); color: var(--orange); }
+    .badge.info { background: var(--blue-soft); color: var(--blue); }
+
+    /* controls */
+    button.btn {
+      appearance: none;
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    button.btn:hover:not(:disabled) { border-color: #94a8c4; background: #f4f8ff; }
+    button.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    button.btn.primary:hover:not(:disabled) { background: #134cb0; }
+    button.btn:disabled { opacity: 0.4; cursor: default; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .toolbar .spacer { flex: 1; }
+
+    input[type="range"] { accent-color: var(--blue); width: 100%; }
+    input[type="number"], select {
+      font: inherit;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.88rem;
+      padding: 5px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      min-width: 150px;
+    }
+    .check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: minmax(330px, 1fr) minmax(360px, 440px);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .demo-grid { grid-template-columns: 1fr; }
+    }
+    .canvas-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    canvas#polar {
+      background: #fbfdff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      display: block;
+      max-width: 100%;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .legend .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    .xor {
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.55;
+    }
+    .xor-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 62px;
+      gap: 6px;
+      padding: 2px 0;
+      border-bottom: 1px dashed #e2e9f3;
+      align-items: baseline;
+    }
+    .xor-row:last-child { border-bottom: none; }
+    .xor-row .acc { text-align: right; font-weight: 700; }
+    .xor-row.term .op { color: var(--muted); }
+    .xor-row.result { border-top: 1px solid var(--line); margin-top: 3px; padding-top: 4px; font-weight: 700; }
+    .xor-row.fail { color: var(--red); }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 10px 0 4px;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      background: #fbfcff;
+    }
+    .stat b { display: block; font-size: 1.0rem; }
+    .stat span { font-size: 0.78rem; color: var(--muted); }
+
+    details {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: #fbfcff;
+      margin: 10px 0;
+    }
+    summary { cursor: pointer; font-weight: 700; }
+    pre {
+      margin: 10px 0 2px;
+      padding: 12px 14px;
+      background: #0f172a;
+      color: #dbe7ff;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+    pre code { background: transparent; border: none; padding: 0; color: inherit; }
+
+    .steps { margin: 8px 0 4px; padding-left: 20px; }
+    .steps li { margin-bottom: 5px; }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 4px 12px;
+      font-size: 0.9rem;
+      margin: 8px 0;
+    }
+    .kv dt { color: var(--muted); font-weight: 600; }
+    .kv dd { margin: 0; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--purple-soft);
+      color: var(--purple);
+      font-family: "SFMono-Regular", Consolas, monospace;
+    }
+
+    @media print {
+      .tabs, .toolbar { display: none; }
+      .tab-panel { display: block !important; }
+      .card { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Sensor protocol notes · measured on this machine</p>
+    <h1>T-mini Plus lidar &amp; Yahboom IMU, byte by byte</h1>
+    <p class="lede">
+      The four things you already know — <code>CT bit 0</code>, <code>LSN</code>,
+      <code>FSA/LSA</code>, and the 3-byte sample — are only the frame. This page covers
+      the rest: how the bits pack, how the XOR checksum works, what every lap-start
+      metadata packet means, and how the IMU frames decode. All numbers come from the
+      December capture of your real hardware.
+    </p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="lidar">T-mini Plus lidar</button>
+    <button class="tab-btn" data-tab="imu">Yahboom 6-axis IMU</button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LIDAR TAB -->
+  <!-- ===================================================================== -->
+  <section id="tab-lidar" class="tab-panel active">
+
+    <div class="card">
+      <h2>1. The rest, on one line</h2>
+      <p>
+        Every packet has the same skeleton. The two bytes before <code>CT</code> are the
+        header <code>AA 55</code> on the wire. Everything after that is little-endian.
+      </p>
+      <div class="hex-groups" id="anatomy-strip"></div>
+      <p class="small muted" style="margin-top:8px">
+        Packet length is always <code>10 + 3 × LSN</code> bytes. The start/zero packet has
+        <code>LSN = 1</code>, so it is 13 bytes. Data packets carry 20–40 samples typically.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>2. Decode a lap, packet by packet</h2>
+      <p>
+        This is a synthetic lap built with the real rules. It starts with the zero packet
+        and then 8 data packets. Press <strong>Next packet</strong> and watch the bytes,
+        the checksum terms, and the polar plot grow. Every 7th-ish sample has distance 0,
+        which means <em>no return</em> — those are the red ticks on the outer rim.
+      </p>
+      <div class="toolbar">
+        <button class="btn" id="btnReset">Reset</button>
+        <button class="btn" id="btnPrev">◀ Previous packet</button>
+        <button class="btn primary" id="btnNext">Next packet ▶</button>
+        <label class="check"><input type="checkbox" id="chkCorrupt"> corrupt checksum byte</label>
+        <span class="spacer"></span>
+        <span class="small muted mono" id="lapProgress"></span>
+      </div>
+
+      <div class="demo-grid">
+        <div class="demo-left">
+          <h3 id="packetTitle" style="margin-bottom:4px"></h3>
+          <p class="small muted" id="packetSubtitle" style="margin-bottom:10px"></p>
+          <div id="ctBits"></div>
+          <dl class="kv" id="packetInfo"></dl>
+          <h3>Checksum walkthrough</h3>
+          <div class="xor" id="checksumBox"></div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="polar" width="440" height="440"></canvas>
+          <div class="legend">
+            <span><span class="dot" style="background:#175cd3"></span>decoded point</span>
+            <span><span class="dot" style="background:#e8590c"></span>this packet</span>
+            <span><span class="dot" style="background:#d92d20"></span>no return (distance 0)</span>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:14px">Bytes on the wire</h3>
+      <div class="hex-groups" id="hexStrip"></div>
+
+      <h3 style="margin-top:16px">Decoded samples in this packet</h3>
+      <div id="sampleTable"></div>
+      <p class="small muted" style="margin-top:8px">
+        Angles between <code>FSA</code> and <code>LSA</code> are spaced evenly:
+        <code>angle_k = FSA + span × k / (LSN − 1)</code> for <code>k = 0…LSN−1</code>,
+        with <code>span = (LSA − FSA) mod 360</code>. The zero packet has <code>LSN = 1</code>,
+        so its single point is at <code>FSA</code>.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>3. The fields, in detail</h2>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>CT — the control byte</h3>
+          <p class="small">
+            Bit 0 is the lap-start flag. Bits 7:1 do <strong>not</strong> count packets after
+            the first few. Each packet's meaning comes from its <em>position</em> after the
+            zero packet. The first 14 packets carry lap metadata; later ones carry
+            production debug bits.
+          </p>
+          <table class="data">
+            <thead><tr><th>Position after zero packet</th><th>CT bits 7:1 hold</th></tr></thead>
+            <tbody>
+              <tr><td>0 — zero packet, <code>CT &amp; 1 = 1</code></td><td><code>(freq × 10) &lt;&lt; 1</code>. At 6 Hz: <code>0x79</code></td></tr>
+              <tr><td>1</td><td><code>(CusVerMajor &lt;&lt; 6) + (CusVerMinor &lt;&lt; 1)</code> — V1.0 gives <code>0x40</code></td></tr>
+              <tr><td>2</td><td>Production debug</td></tr>
+              <tr><td>3</td><td><code>Health &lt;&lt; 1</code> — your unit read <code>0x00</code></td></tr>
+              <tr><td>4</td><td><code>(HardwareVer &lt;&lt; 5) + (FirmwareMajor &lt;&lt; 1)</code> — hw 2, fw 1 gives <code>0x42</code></td></tr>
+              <tr><td>5</td><td><code>FirmwareMinor &lt;&lt; 1</code> — fw 1.1 gives <code>0x02</code></td></tr>
+              <tr><td>6–8</td><td>Production debug</td></tr>
+              <tr><td>9–13</td><td>Serial number year, month, day, and number bits</td></tr>
+              <tr><td>14 and later</td><td>Production debug</td></tr>
+            </tbody>
+          </table>
+          <p class="small" style="margin-top:8px"><strong>Health byte bits</strong> (bit = 1 means fault):</p>
+          <table class="data">
+            <tbody>
+              <tr><td class="num">0</td><td>Sensor</td></tr>
+              <tr><td class="num">1</td><td>Encoder</td></tr>
+              <tr><td class="num">2</td><td>WiPwr</td></tr>
+              <tr><td class="num">3</td><td>PD</td></tr>
+              <tr><td class="num">4</td><td>LD</td></tr>
+              <tr><td class="num">5</td><td>Data</td></tr>
+            </tbody>
+          </table>
+          <p class="small muted">
+            Bits 2–4 are checked once at power-on. Bits 0, 1 and 5 update live.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>FSA and LSA — packed angles</h3>
+          <p class="small">
+            An angle is stored as <code>angle_deg × 64</code> in bits 15:1 of a 16-bit word.
+            Bit 0 is a fixed check bit, always 1. Unit is <code>1/64°</code> = 0.015625°.
+            The two bytes go on the wire low byte first.
+          </p>
+          <div class="toolbar" style="margin-bottom:6px">
+            <label class="field" style="flex:1">
+              Angle in degrees
+              <input type="range" id="angSlider" min="0" max="360" step="0.015625" value="90">
+            </label>
+            <label class="field" style="min-width:110px;max-width:130px">
+              Exact value
+              <input type="number" id="angNum" min="0" max="360" step="0.015625" value="90">
+            </label>
+          </div>
+          <div id="angOut" class="hex-groups"></div>
+          <p class="small muted" id="angMath"></p>
+        </div>
+
+        <div class="panel">
+          <h3>Si — one 3-byte sample</h3>
+          <p class="small">
+            Order is <strong>intensity, dlow, dhigh</strong>. Distance is 14 bits:
+            <code>mm = (dhigh &lt;&lt; 6) | (dlow &gt;&gt; 2)</code>, max 16383 mm.
+            The 2 flag bits live in the bottom of <code>dlow</code>.
+          </p>
+          <div class="toolbar" style="margin-bottom:6px">
+            <label class="field" style="flex:1">
+              Distance (mm)
+              <input type="range" id="distSlider" min="0" max="12000" step="1" value="1200">
+            </label>
+            <label class="field" style="min-width:110px;max-width:130px">
+              Distance
+              <input type="number" id="distNum" min="0" max="16383" step="1" value="1200">
+            </label>
+          </div>
+          <div class="toolbar" style="margin-bottom:6px">
+            <label class="field" style="flex:1">
+              Intensity
+              <input type="range" id="intSlider" min="0" max="255" step="1" value="180">
+            </label>
+            <label class="field" style="min-width:90px;max-width:110px">
+              Flag (0–3)
+              <select id="flagSelect">
+                <option value="0" selected>0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </label>
+          </div>
+          <div id="distOut" class="hex-groups"></div>
+          <p class="small muted" id="distMath"></p>
+          <p class="small" style="margin-top:6px">
+            <span class="badge warn">distance 0 = no return</span>
+            Your captures had 25% of points at exactly 0 in the close test room.
+          </p>
+        </div>
+
+        <div class="panel">
+          <h3>CS — the XOR checksum</h3>
+          <p class="small">
+            XOR over 16-bit words, starting with the header word <code>0x55AA</code>.
+            Each sample contributes its intensity byte XOR the word
+            <code>dhigh.dlow</code>. Compare the low 16 bits with <code>CS</code>
+            (stored little-endian).
+          </p>
+          <pre><code>acc = 0x55AA
+acc ^= (LSN &lt;&lt; 8) | CT
+acc ^= FSA
+acc ^= LSA
+for each sample:
+    acc ^= intensity
+    acc ^= (dhigh &lt;&lt; 8) | dlow
+CS = acc &amp; 0xFFFF</code></pre>
+          <p class="small muted" style="margin-top:6px">
+            The manual's own worked example lands on <code>0xE85A</code>, stored on the
+            wire as <code>5A E8</code>. The checksum is weakly sensitive: flipping any
+            single byte changes it. That is enough for a 12.5 KB/s serial stream.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. Commands and replies</h2>
+      <p>
+        The lidar boots <strong>idle and silent</strong>. It does not spin and sends zero bytes
+        until it receives <code>A5 60</code>. Replies have their own layout:
+        <code>A5 5A</code>, a 4-byte little-endian word (low 30 bits length, top 2 bits mode),
+        then a type code, then content.
+      </p>
+      <table class="data">
+        <thead>
+          <tr><th>Send</th><th>Meaning</th><th>Reply</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>A5 60</code></td><td>Start scan, enter continuous mode</td><td>Mode 1 ack, type <code>0x81</code>. Spin-up takes about 1 s, so ignore the first partial lap.</td></tr>
+          <tr><td><code>A5 65</code></td><td>Stop scan, return to idle</td><td>The only command allowed while scanning.</td></tr>
+          <tr><td><code>A5 90</code></td><td>Device info</td><td>Type <code>0x04</code>, 20 bytes: model, firmware major, firmware minor, hardware version, 16-byte serial. Yours: model 151, fw 1.1, hw 2.</td></tr>
+          <tr><td><code>A5 92</code></td><td>Health</td><td>Type <code>0x06</code>, 3 bytes: status byte + little-endian error code. Yours: <code>0x00</code>, error <code>0x0000</code>.</td></tr>
+          <tr><td><code>A5 0D</code></td><td>Read configured scan frequency</td><td>4-byte little-endian value, divide by 100. Yours was 600 → 6.00 Hz.</td></tr>
+          <tr><td><code>A5 0B</code> / <code>A5 0C</code></td><td>Scan frequency +1 Hz / −1 Hz</td><td>New 4-byte setting.</td></tr>
+          <tr><td><code>A5 09</code> / <code>A5 0A</code></td><td>Scan frequency +0.1 Hz / −0.1 Hz</td><td>New 4-byte setting.</td></tr>
+          <tr><td><code>A5 40</code></td><td>Soft restart</td><td>Comes back in idle mode after a couple of seconds.</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        Baud rate is <strong>230400</strong>, 8 data bits, no parity, 1 stop bit.
+        Configured frequency is not instant measured frequency: setting 6 Hz gave 5.22 Hz on
+        a 4 s window (spin-up), but 5.99 Hz over 30 s. Measured steady results:
+        6 → 5.99, 8 → 6.47, 10 → 7.94, 12 → 9.16 Hz.
+      </div>
+      <p class="small muted">
+        Advanced detail from the manual: the first packet of each new lap can carry one extra
+        byte before <code>AA 55</code>. It is a CRC8 over all CT bytes of the previous lap,
+        used to detect lost packets. If you sync by searching for <code>AA 55</code> you can
+        skip that byte. It is only valid on the start packet.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>5. What your real unit measured</h2>
+      <div class="stat-grid">
+        <div class="stat"><b>6.00 Hz → 5.99 Hz</b><span>factory setting, 30 s soak</span></div>
+        <div class="stat"><b>654 points / lap</b><span>median, 0.55° steps</span></div>
+        <div class="stat"><b>3,899 pts/s</b><span>against a 4,000 spec</span></div>
+        <div class="stat"><b>12.5 KB/s</b><span>serial data rate</span></div>
+        <div class="stat"><b>100% checksum</b><span>~19,000 packets, zero corrupt</span></div>
+        <div class="stat"><b>25% no-return</b><span>exactly 0 mm, spread all around</span></div>
+        <div class="stat"><b>1.5 mm</b><span>range noise on still surfaces (MAD)</span></div>
+        <div class="stat"><b>0.49°</b><span>angle repeatability (std)</span></div>
+        <div class="stat"><b>0.06 – 3.16 m</b><span>range seen in the test room</span></div>
+        <div class="stat"><b>model 151</b><span>fw 1.1 · hw 2 · health 0x00</span></div>
+      </div>
+      <p class="small muted" style="margin-top:10px">
+        Spec range is 0.05–12 m at 80% reflectivity, ±20 mm accuracy. Intensity median was 206
+        on valid returns and 132 even on dead points. Flag bits were 0 in every capture.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>6. What the MuJoCo sim should reproduce</h2>
+      <ul class="steps">
+        <li>A 2D planar 360° scan at 6 Hz, 4000 samples/s, about 654 points per lap (0.54–0.55° spacing).</li>
+        <li>Range clamp 0.05–12 m, with distance 0 for no return. About 25% zeros in a cluttered close room.</li>
+        <li>About ±1.5 mm range noise, ~0.5° angular jitter.</li>
+        <li>8-bit intensity and 2-bit flag kept as fields, even if flags stay 0.</li>
+        <li>Exact packet layout if we later stream real bytes: <code>AA 55 CT LSN FSA LSA CS Si…</code>.</li>
+      </ul>
+      <details>
+        <summary>Reference decoder in Python (tested version, shortened)</summary>
+        <pre><code>import serial
+
+PORT, BAUD = "/dev/cu.usbserial-0001", 230400
+
+def crc_ok(pkt):
+    ct, lsn = pkt[2], pkt[3]
+    fsa = pkt[4] | (pkt[5] &lt;&lt; 8)
+    lsa = pkt[6] | (pkt[7] &lt;&lt; 8)
+    cs  = pkt[8] | (pkt[9] &lt;&lt; 8)
+    acc = 0x55AA ^ ((lsn &lt;&lt; 8) | ct) ^ fsa ^ lsa
+    for i in range(lsn):
+        b = pkt[10 + 3*i : 13 + 3*i]
+        acc ^= b[0] ^ ((b[2] &lt;&lt; 8) | b[1])
+    return (acc &amp; 0xFFFF) == cs
+
+s = serial.Serial(PORT, BAUD, timeout=0.05)
+s.write(b"\xa5\x60")          # start scan
+buf = bytearray()
+while need_more_data:
+    buf.extend(s.read(8192))
+
+i, lap = 0, []
+while True:
+    j = buf.find(b"\xaa\x55", i)
+    if j &lt; 0 or j + 10 &gt; len(buf):
+        break
+    lsn = buf[j + 3]
+    if lsn == 0:
+        i = j + 1
+        continue
+    need = 10 + 3 * lsn
+    if j + need &gt; len(buf):
+        break
+    pkt = bytes(buf[j:j + need])
+    if not crc_ok(pkt):
+        i = j + 1
+        continue
+    ct = pkt[2]
+    if ct &amp; 1:
+        lap.append([])          # new revolution
+    a0 = ((pkt[4] | (pkt[5] &lt;&lt; 8)) &gt;&gt; 1) / 64.0
+    a1 = ((pkt[6] | (pkt[7] &lt;&lt; 8)) &gt;&gt; 1) / 64.0
+    span = (a1 - a0) % 360.0
+    body = pkt[10:]
+    pts = []
+    for k in range(lsn):
+        inten, dlow, dhigh = body[3*k : 3*k + 3]
+        dist = (dhigh &lt;&lt; 6) | (dlow &gt;&gt; 2)
+        flag = dlow &amp; 0x03
+        ang = (a0 + span * k / max(1, lsn - 1)) % 360.0
+        pts.append((ang, dist, inten, flag))
+    lap[-1].extend(pts)
+    i = j + need</code></pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- IMU TAB -->
+  <!-- ===================================================================== -->
+  <section id="tab-imu" class="tab-panel">
+
+    <div class="card">
+      <h2>IMU frame format</h2>
+      <p>
+        Yahboom 6-axis module on the CH340 adapter. Serial is <strong>115200</strong> baud,
+        8N1, DTR and RTS low. Every frame starts with <code>7E 23</code>. The checksum is a
+        simple byte sum.
+      </p>
+      <pre><code>frame  = 7E 23 LENGTH FUNCTION data... CHECKSUM
+LENGTH = total frame length in bytes (payload length = LENGTH - 5)
+CHECKSUM = (sum of every byte except the last) &amp; 0xFF</code></pre>
+      <p>
+        Three frame types repeat in a fixed cycle: <strong>raw → quat → euler</strong>,
+        each at 25 Hz (74.7 frames/s total).
+      </p>
+      <table class="data">
+        <thead>
+          <tr><th>Length</th><th>Function</th><th>Payload</th><th>Fields and scaling</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="num">23</td>
+            <td class="num">0x04</td>
+            <td>9 × int16 LE</td>
+            <td>accel xyz, gyro xyz, magnetometer xyz. <code>g = raw × 16 / 32767</code> (±16 g). <code>°/s = raw × 2000 / 32767</code> (±2000 °/s). Mag is all zero on the 6-axis unit.</td>
+          </tr>
+          <tr>
+            <td class="num">21</td>
+            <td class="num">0x16</td>
+            <td>4 × float32 LE</td>
+            <td>quaternion in order <code>w x y z</code>. Norm measured 0.9983–0.9988, not exactly 1.</td>
+          </tr>
+          <tr>
+            <td class="num">17</td>
+            <td class="num">0x26</td>
+            <td>3 × float32 LE</td>
+            <td>roll, pitch, yaw <strong>in radians</strong>. Multiply by 57.29578 for degrees.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note orange">
+        The Euler floats are radians, not degrees. That was the biggest trap when we decoded
+        the board. The quaternion and the gravity vector both agreed once we converted.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Example frames from your unit</h2>
+      <p class="small muted">
+        Built from the values your module actually sent while lying on its side
+        (roll −116°). Checksums and lengths follow the real protocol.
+      </p>
+      <h3>Raw frame — function 0x04, 23 bytes</h3>
+      <div class="hex-groups" id="imuRawStrip"></div>
+      <h3 style="margin-top:14px">Quaternion frame — function 0x16, 21 bytes</h3>
+      <div class="hex-groups" id="imuQuatStrip"></div>
+      <h3 style="margin-top:14px">Euler frame — function 0x26, 17 bytes</h3>
+      <div class="hex-groups" id="imuEulerStrip"></div>
+    </div>
+
+    <div class="card">
+      <h2>Raw value converters</h2>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Accelerometer int16 → physical</h3>
+          <div class="toolbar">
+            <label class="field" style="flex:1">
+              Raw int16 value
+              <input type="range" id="accRawSlider" min="-32767" max="32767" step="1" value="-411">
+            </label>
+            <label class="field" style="min-width:110px;max-width:130px">
+              Exact value
+              <input type="number" id="accRawNum" min="-32767" max="32767" step="1" value="-411">
+            </label>
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><b id="accG">–</b><span>g, gravity units</span></div>
+            <div class="stat"><b id="accMs2">–</b><span>m/s²</span></div>
+          </div>
+          <p class="small muted"><code>g = raw × 16 / 32767</code> and <code>m/s² = g × 9.81</code>.</p>
+        </div>
+        <div class="panel">
+          <h3>Gyroscope int16 → physical</h3>
+          <div class="toolbar">
+            <label class="field" style="flex:1">
+              Raw int16 value
+              <input type="range" id="gyrRawSlider" min="-32767" max="32767" step="1" value="1000">
+            </label>
+            <label class="field" style="min-width:110px;max-width:130px">
+              Exact value
+              <input type="number" id="gyrRawNum" min="-32767" max="32767" step="1" value="1000">
+            </label>
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><b id="gyrDps">–</b><span>°/s</span></div>
+            <div class="stat"><b id="gyrRad">–</b><span>rad/s</span></div>
+          </div>
+          <p class="small muted"><code>°/s = raw × 2000 / 32767</code> and <code>rad/s = °/s × π / 180</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>What your real unit measured</h2>
+      <div class="stat-grid">
+        <div class="stat"><b>100% checksum</b><span>601 frames in 8 s, zero failures</span></div>
+        <div class="stat"><b>25 Hz each</b><span>raw, quat, euler; 74.7 frames/s total</span></div>
+        <div class="stat"><b>raw → quat → euler</b><span>fixed repeat order, never skipped</span></div>
+        <div class="stat"><b>1.015 g</b><span>accel vector length at rest</span></div>
+        <div class="stat"><b>0.00044 g</b><span>accel noise sigma (x axis, rest)</span></div>
+        <div class="stat"><b>0.9983–0.9988</b><span>quaternion norm, stable</span></div>
+        <div class="stat"><b>±1637 °/s</b><span>peak gyro seen during hand motion</span></div>
+        <div class="stat"><b>0.6°/min</b><span>yaw drift after settling</span></div>
+        <div class="stat"><b>gyro blanked to 0</b><span>while still; deadband wakes on motion</span></div>
+        <div class="stat"><b>0.000°</b><span>quat vs euler disagreement while shaken</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>What the MuJoCo sim should reproduce</h2>
+      <ul class="steps">
+        <li>IMU site on the chassis at <code>(−0.0039, 0.0000, 0.052)</code> m — the real plate middle hole.</li>
+        <li>Lidar site at <code>(+0.0991, 0.0000, 0.070)</code> m — the real front plate hole, zero arrow forward.</li>
+        <li>IMU: 25 Hz per frame type, accel quantized to int16 at ±16 g, gyro at ±2000 °/s.</li>
+        <li>Add accel noise σ ≈ 0.0004–0.0008 g, gyro deadband zeroing, yaw drift about 0.6°/min.</li>
+        <li>Emit quaternion with norm ~0.9985, and Euler in radians (yaw wraps at ±180°).</li>
+        <li>Keep the exact frame layout if we stream bytes over UDP to the ESP32-S3.</li>
+      </ul>
+      <div class="note green">
+        Both protocols are now fully documented. The old <code>/tmp</code> test scripts are gone
+        after reboot, so these notes are the source of truth.
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- tiny helpers ----------
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  const hex = (v, w) => v.toString(16).toUpperCase().padStart(w, "0");
+  const hex16 = (v) => "0x" + hex(v & 0xffff, 4);
+  const hex8 = (v) => "0x" + hex(v & 0xff, 2);
+
+  // ---------- tabs ----------
+  $$(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      $$(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      $$(".tab-panel").forEach((p) =>
+        p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab)
+      );
+    });
+  });
+
+  // ---------- lidar codec ----------
+  function encodeAngleRaw(deg) {
+    const q = Math.round(deg * 64) & 0x7fff;
+    return ((q << 1) | 1) & 0xffff;
+  }
+  function decodeAngleRaw(raw) {
+    return (raw >> 1) / 64;
+  }
+  function encodeDistParts(mm, flag) {
+    const d = Math.max(0, Math.min(16383, Math.round(mm)));
+    return {
+      dlow: ((d & 0x3f) << 2) | (flag & 3),
+      dhigh: (d >> 6) & 0xff,
+      mm: d,
+    };
+  }
+  function decodeDistParts(dlow, dhigh) {
+    return { mm: (dhigh << 6) | (dlow >> 2), flag: dlow & 3 };
+  }
+  function xorChecksum(ct, lsn, fsa, lsa, samples) {
+    let acc = 0x55aa ^ ((lsn << 8) | ct) ^ fsa ^ lsa;
+    for (const s of samples) {
+      acc ^= (s.intensity & 0xff) ^ (((s.dhigh & 0xff) << 8) | (s.dlow & 0xff));
+    }
+    return acc & 0xffff;
+  }
+  function buildPacket(p) {
+    const cs = xorChecksum(p.ct, p.lsn, p.fsaRaw, p.lsaRaw, p.samples);
+    const bytes = [
+      0xaa, 0x55,
+      p.ct & 0xff, p.lsn & 0xff,
+      p.fsaRaw & 0xff, (p.fsaRaw >> 8) & 0xff,
+      p.lsaRaw & 0xff, (p.lsaRaw >> 8) & 0xff,
+      cs & 0xff, (cs >> 8) & 0xff,
+    ];
+    for (const s of p.samples) {
+      bytes.push(s.intensity & 0xff, s.dlow & 0xff, s.dhigh & 0xff);
+    }
+    return Object.assign({}, p, { cs, bytes });
+  }
+  function parsePacketBytes(bytes) {
+    if (bytes.length < 13 || bytes[0] !== 0xaa || bytes[1] !== 0x55) return null;
+    const ct = bytes[2];
+    const lsn = bytes[3];
+    const fsaRaw = bytes[4] | (bytes[5] << 8);
+    const lsaRaw = bytes[6] | (bytes[7] << 8);
+    const cs = bytes[8] | (bytes[9] << 8);
+    const samples = [];
+    for (let i = 0; i < lsn; i++) {
+      const b0 = bytes[10 + 3 * i];
+      const b1 = bytes[11 + 3 * i];
+      const b2 = bytes[12 + 3 * i];
+      const dist = decodeDistParts(b1, b2);
+      samples.push({ intensity: b0, dlow: b1, dhigh: b2, mm: dist.mm, flag: dist.flag });
+    }
+    const calc = xorChecksum(ct, lsn, fsaRaw, lsaRaw, samples);
+    return { ct, lsn, fsaRaw, lsaRaw, cs, calc, ok: calc === cs, samples, bytes };
+  }
+
+  // ---------- demo lap ----------
+  function mulberry32(a) {
+    return function () {
+      let t = (a += 0x6d2b79f5);
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function sceneDist(deg) {
+    const t = (deg * Math.PI) / 180;
+    const d = 1700 + 800 * Math.sin(2 * t + 0.6) + 420 * Math.sin(5 * t + 1.2);
+    return Math.max(260, Math.min(2900, Math.round(d)));
+  }
+
+  function buildDemoLap() {
+    const rng = mulberry32(20261220);
+    const packets = [];
+
+    // zero packet at 0 degrees
+    const zd = encodeDistParts(1480, 0);
+    packets.push(
+      buildPacket({
+        ct: (((Math.round(6.0 * 10)) << 1) | 1) & 0xff, // 0x79
+        lsn: 1,
+        fsaRaw: encodeAngleRaw(0),
+        lsaRaw: encodeAngleRaw(0),
+        samples: [{ intensity: 186, dlow: zd.dlow, dhigh: zd.dhigh }],
+      })
+    );
+
+    const ctByIndex = { 1: 0x40, 2: 0x12, 3: 0x00, 4: 0x42, 5: 0x02, 6: 0x00, 7: 0x00, 8: 0x00 };
+    for (let p = 1; p <= 8; p++) {
+      const a0 = 10 + (p - 1) * 40;
+      const a1 = a0 + 30;
+      const lsn = 4;
+      const samples = [];
+      for (let k = 0; k < lsn; k++) {
+        const ang = a0 + ((a1 - a0) * k) / (lsn - 1);
+        let mm;
+        if (rng() < 0.25) {
+          mm = 0;
+        } else {
+          mm = Math.round(sceneDist(ang) + (rng() - 0.5) * 8);
+        }
+        const parts = encodeDistParts(mm, 0);
+        const intensity = mm === 0
+          ? 120 + Math.floor(rng() * 40)
+          : 160 + Math.floor(rng() * 80);
+        samples.push({ intensity, dlow: parts.dlow, dhigh: parts.dhigh });
+      }
+      packets.push(
+        buildPacket({
+          ct: ctByIndex[p],
+          lsn,
+          fsaRaw: encodeAngleRaw(a0),
+          lsaRaw: encodeAngleRaw(a1),
+          samples,
+        })
+      );
+    }
+    return packets;
+  }
+
+  const LAP = buildDemoLap();
+  let cursor = 0;
+  let corrupt = false;
+
+  // ---------- lidar field metadata ----------
+  const HEALTH_NAMES = ["sensor", "encoder", "WiPwr", "PD", "LD", "data"];
+  function healthDesc(h) {
+    const bad = [];
+    for (let i = 0; i < HEALTH_NAMES.length; i++) {
+      if ((h >> i) & 1) bad.push(HEALTH_NAMES[i]);
+    }
+    return bad.length ? "FAULT: " + bad.join(", ") : "all six modules normal";
+  }
+
+  function metaMeaning(pos, ct) {
+    if (pos === 0) {
+      return {
+        name: "zero packet · lap start",
+        detail: "scan frequency = " + ((ct >> 1) / 10).toFixed(2) + " Hz",
+      };
+    }
+    switch (pos) {
+      case 1:
+        return {
+          name: "customer version",
+          detail: "major " + (ct >> 6) + " · minor " + ((ct >> 1) & 0x1f),
+        };
+      case 2:
+        return { name: "production debug", detail: "value 0x" + hex((ct >> 1), 2) };
+      case 3: {
+        const h = ct >> 1;
+        return { name: "health", detail: "health = 0x" + hex(h, 2) + " → " + healthDesc(h) };
+      }
+      case 4:
+        return {
+          name: "hardware + firmware major",
+          detail: "hardware " + (ct >> 5) + " · firmware major " + ((ct >> 1) & 0x0f),
+        };
+      case 5:
+        return { name: "firmware minor", detail: "firmware minor " + (ct >> 1) };
+      default:
+        return { name: "production debug", detail: "value 0x" + hex((ct >> 1), 2) };
+    }
+  }
+
+  // ---------- hex strip renderer ----------
+  function byteCell(value, label, cls, tip, extraCls) {
+    const classes = "byte " + cls + (extraCls ? " " + extraCls : "");
+    const tipAttr = tip ? ' title="' + tip.replace(/"/g, "&quot;") + '"' : "";
+    return (
+      '<span class="' + classes + '"' + tipAttr + '>' +
+      hex(value, 2) +
+      (label ? "<small>" + label + "</small>" : "") +
+      "</span>"
+    );
+  }
+  function seg(caption, cellsHtml, tip) {
+    const tipAttr = tip ? ' title="' + tip.replace(/"/g, "&quot;") + '"' : "";
+    return (
+      '<div class="seg"' + tipAttr + '>' +
+      '<div class="seg-cap">' + caption + "</div>" +
+      '<div class="seg-bytes">' + cellsHtml + "</div>" +
+      "</div>"
+    );
+  }
+
+  function renderHexStrip(el, bytes, opts) {
+    opts = opts || {};
+    const lsn = bytes[3];
+    const parts = [];
+    parts.push(
+      seg("PH", byteCell(bytes[0], "AA", "b-ph") + byteCell(bytes[1], "55", "b-ph"),
+        "Packet header. On the wire: AA 55. As a 16-bit word: 0x55AA.")
+    );
+    parts.push(seg("CT", byteCell(bytes[2], "ctrl", "b-ct"),
+      "Control byte. Bit 0 = lap start. Bits 7:1 = metadata for this packet position."));
+    parts.push(seg("LSN", byteCell(bytes[3], "count", "b-lsn"),
+      "Number of 3-byte samples that follow."));
+    parts.push(
+      seg("FSA",
+        byteCell(bytes[4], "lo", "b-fsa") + byteCell(bytes[5], "hi", "b-fsa"),
+        "Start angle. raw = (angle × 64) << 1 | 1. Bit 0 is always 1.")
+    );
+    parts.push(
+      seg("LSA",
+        byteCell(bytes[6], "lo", "b-lsa") + byteCell(bytes[7], "hi", "b-lsa"),
+        "End angle. Same packing as FSA.")
+    );
+    parts.push(
+      seg("CS",
+        byteCell(bytes[8], "lo", "b-cs") + byteCell(bytes[9], "hi", "b-cs"),
+        "Two-byte XOR checksum, little-endian.")
+    );
+    for (let k = 0; k < lsn; k++) {
+      const base = 10 + 3 * k;
+      const cellGroup =
+        byteCell(bytes[base], "int", "b-int", "Intensity, 8-bit") +
+        byteCell(bytes[base + 1], "dlo", "b-dlow", "Distance bits 5:0, flag bits 1:0") +
+        byteCell(bytes[base + 2], "dhi", "b-dhi", "Distance bits 13:6");
+      parts.push(seg("S" + (k + 1), cellGroup));
+    }
+    el.innerHTML = parts.join("");
+  }
+
+  // ---------- static anatomy strip ----------
+  function renderAnatomy() {
+    const pkt = LAP[1]; // first data packet
+    renderHexStrip($("#anatomy-strip"), pkt.bytes);
+  }
+
+  // ---------- CT bits ----------
+  function renderCtBits(ct) {
+    let html = '<div class="bits">';
+    for (let b = 7; b >= 0; b--) {
+      const bit = (ct >> b) & 1;
+      const cls = b === 0 ? "start" : bit ? "one" : "";
+      html += '<div class="bitbox ' + cls + '">' + bit +
+        "<span>bit " + b + (b === 0 ? " · start" : "") + "</span></div>";
+    }
+    html += "</div>";
+    html += '<p class="small muted" style="margin:2px 0 6px">CT = <span class="mono">' +
+      hex8(ct) + " = 0b" + hex(ct, 2).split("").map((h) => parseInt(h, 16).toString(2).padStart(4, "0")).join("") +
+      "</span>. Bit 0 = " + ((ct & 1) ? "<strong>1 (lap start)</strong>" : "0 (data packet)") + ".</p>";
+    return html;
+  }
+
+  // ---------- packet rendering ----------
+  function interpolateAngles(p) {
+    const a0 = decodeAngleRaw(p.fsaRaw);
+    const a1 = decodeAngleRaw(p.lsaRaw);
+    const span = p.lsn > 1 ? (a1 - a0 + 360) % 360 : 0;
+    return p.samples.map((_, k) =>
+      (a0 + (p.lsn > 1 ? (span * k) / (p.lsn - 1) : 0)) % 360
+    );
+  }
+
+  function renderPacket() {
+    const original = LAP[cursor];
+    const displayBytes = original.bytes.slice();
+    if (corrupt) displayBytes[displayBytes.length - 1] ^= 0x01;
+    const parsed = parsePacketBytes(displayBytes);
+
+    $("#lapProgress").textContent = "packet " + cursor + " of " + (LAP.length - 1);
+    $("#btnPrev").disabled = cursor === 0;
+    $("#btnNext").disabled = cursor === LAP.length - 1;
+
+    const isStart = cursor === 0;
+    $("#packetTitle").textContent = isStart
+      ? "Packet 0 — zero packet (lap start)"
+      : "Packet " + cursor + " — data packet";
+    const meaning = metaMeaning(cursor, parsed.ct);
+    $("#packetSubtitle").textContent = isStart
+      ? "CT bit 0 is 1, marking the start of a revolution. Bits 7:1 encode scan frequency × 10."
+      : "Position " + cursor + " after the zero packet carries: " + meaning.name + ".";
+
+    $("#ctBits").innerHTML = renderCtBits(parsed.ct);
+
+    const angle0 = decodeAngleRaw(parsed.fsaRaw);
+    const angle1 = decodeAngleRaw(parsed.lsaRaw);
+    const statusBadge = parsed.ok
+      ? '<span class="badge ok">PASS</span>'
+      : '<span class="badge bad">FAIL</span>';
+
+    $("#packetInfo").innerHTML =
+      "<dt>CT meaning</dt><dd>" + meaning.name + " — " + meaning.detail + "</dd>" +
+      "<dt>LSN</dt><dd class=\"mono\">" + parsed.lsn + " point" + (parsed.lsn === 1 ? "" : "s") +
+      " · packet is " + parsed.bytes.length + " bytes</dd>" +
+      "<dt>FSA</dt><dd class=\"mono\">0x" + hex(parsed.fsaRaw, 4) + " → " +
+      angle0.toFixed(3) + "° (raw bits 15:1 divided by 64, bit 0 = 1)</dd>" +
+      "<dt>LSA</dt><dd class=\"mono\">0x" + hex(parsed.lsaRaw, 4) + " → " +
+      angle1.toFixed(3) + "°</dd>" +
+      "<dt>Checksum</dt><dd class=\"mono\">stored " + hex16(parsed.cs) +
+      " · computed " + hex16(parsed.calc) + " " + statusBadge + "</dd>";
+
+    // checksum walkthrough
+    const rows = [];
+    let acc = 0x55aa;
+    rows.push({ op: "=", term: "0x55AA", note: "PH word", acc });
+    const w1 = ((parsed.lsn << 8) | parsed.ct) & 0xffff;
+    acc ^= w1;
+    rows.push({ op: "^", term: hex16(w1), note: "(LSN << 8) | CT = (0x" + hex(parsed.lsn, 2) + " << 8) | 0x" + hex(parsed.ct, 2), acc });
+    acc ^= parsed.fsaRaw;
+    rows.push({ op: "^", term: hex16(parsed.fsaRaw), note: "FSA", acc });
+    acc ^= parsed.lsaRaw;
+    rows.push({ op: "^", term: hex16(parsed.lsaRaw), note: "LSA", acc });
+    parsed.samples.forEach((s, i) => {
+      const term = ((s.dhigh << 8) | s.dlow) ^ s.intensity;
+      acc ^= term;
+      rows.push({
+        op: "^",
+        term: hex16(term),
+        note: "S" + (i + 1) + " = 0x00" + hex(s.intensity, 2) + " ^ (0x" + hex(s.dhigh, 2) + " << 8 | 0x" + hex(s.dlow, 2) + ")",
+        acc,
+      });
+    });
+
+    let xorHtml = '<div class="xor-row term"><span class="op">term</span><span></span><span class="acc">running</span></div>';
+    for (const r of rows) {
+      xorHtml +=
+        '<div class="xor-row term"><span class="op">' + r.op + "</span>" +
+        '<span><span class="mono">' + r.term + '</span> <span class="op">' + r.note + "</span></span>" +
+        '<span class="acc">' + hex16(r.acc) + "</span></div>";
+    }
+    xorHtml +=
+      '<div class="xor-row result' + (parsed.ok ? "" : " fail") + '"><span class="op">=</span>' +
+      "<span>computed CS vs stored CS " +
+      (parsed.ok ? '<span class="badge ok">PASS</span>' : '<span class="badge bad">FAIL</span>') +
+      "</span><span class=\"acc\">" +
+      (parsed.ok ? hex16(parsed.calc) : hex16(parsed.calc) + " ≠ " + hex16(parsed.cs)) +
+      "</span></div>";
+    $("#checksumBox").innerHTML = xorHtml;
+
+    renderHexStrip($("#hexStrip"), displayBytes);
+
+    // sample table
+    const angles = interpolateAngles(parsed);
+    let t = '<table class="data"><thead><tr><th>#</th><th class="num">angle °</th>' +
+      '<th class="num">distance mm</th><th class="num">intensity</th>' +
+      '<th class="num">flag</th><th>bytes (Si)</th></tr></thead><tbody>';
+    parsed.samples.forEach((s, k) => {
+      const noRet = s.mm === 0;
+      t += "<tr><td>" + (k + 1) + "</td>" +
+        '<td class="num">' + angles[k].toFixed(3) + "</td>" +
+        '<td class="num">' + (noRet ? '<span class="badge warn">0 · no return</span>' : s.mm) + "</td>" +
+        '<td class="num">' + s.intensity + "</td>" +
+        '<td class="num">' + s.flag + "</td>" +
+        '<td class="mono">' + hex(s.intensity, 2) + " " + hex(s.dlow, 2) + " " + hex(s.dhigh, 2) + "</td></tr>";
+    });
+    t += "</tbody></table>";
+    $("#sampleTable").innerHTML = t;
+
+    drawPolar();
+  }
+
+  // ---------- polar plot ----------
+  function drawPolar() {
+    const canvas = $("#polar");
+    const cssW = 440;
+    const cssH = 440;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== cssW * dpr) {
+      canvas.width = cssW * dpr;
+      canvas.height = cssH * dpr;
+      canvas.style.width = cssW + "px";
+      canvas.style.height = cssH + "px";
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    const cx = 220;
+    const cy = 220;
+    const R = 170;
+    const maxM = 3.0;
+
+    // rings
+    ctx.lineWidth = 1;
+    ctx.font = "11px Inter, sans-serif";
+    ctx.fillStyle = "#7b8aa3";
+    ctx.strokeStyle = "#dbe4f0";
+    for (let m = 1; m <= 3; m++) {
+      const r = (m / maxM) * R;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillText(m + " m", cx + 4, cy - r + 12);
+    }
+    // spokes
+    ctx.strokeStyle = "#e7edf6";
+    for (let deg = 0; deg < 360; deg += 45) {
+      const a = (deg * Math.PI) / 180;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + R * Math.sin(a), cy - R * Math.cos(a));
+      ctx.stroke();
+    }
+    // angle labels
+    ctx.fillStyle = "#526079";
+    ctx.font = "12px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("0°", cx, cy - R - 10);
+    ctx.fillText("90°", cx + R + 18, cy + 4);
+    ctx.fillText("180°", cx, cy + R + 22);
+    ctx.fillText("270°", cx - R - 22, cy + 4);
+    ctx.textAlign = "start";
+
+    // points for packets 0..cursor
+    for (let pi = 0; pi <= cursor; pi++) {
+      const p = LAP[pi];
+      const angles = interpolateAngles(p);
+      const isCurrent = pi === cursor;
+      const valid = [];
+      const missing = [];
+      for (let k = 0; k < p.samples.length; k++) {
+        const ang = angles[k];
+        const a = (ang * Math.PI) / 180;
+        const s = p.samples[k];
+        const mm = (s.dhigh << 6) | (s.dlow >> 2);
+        if (mm === 0) {
+          missing.push(a);
+        } else {
+          const r = (Math.min(mm, maxM * 1000) / (maxM * 1000)) * R;
+          valid.push({ x: cx + r * Math.sin(a), y: cy - r * Math.cos(a) });
+        }
+      }
+      // line joining the valid points of this packet
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = isCurrent ? "rgba(232, 89, 12, 0.35)" : "rgba(23, 92, 211, 0.14)";
+      ctx.beginPath();
+      valid.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+      ctx.stroke();
+      // dots
+      ctx.fillStyle = isCurrent ? "#e8590c" : "#175cd3";
+      for (const pt of valid) {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isCurrent ? 4 : 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // no-return ticks on the outer rim
+      ctx.strokeStyle = "#d92d20";
+      ctx.lineWidth = 2;
+      for (const a of missing) {
+        const r0 = R + 12;
+        const x = cx + r0 * Math.sin(a);
+        const y = cy - r0 * Math.cos(a);
+        ctx.beginPath();
+        ctx.moveTo(x - 4 * Math.cos(a), y - 4 * Math.sin(a));
+        ctx.lineTo(x + 4 * Math.cos(a), y + 4 * Math.sin(a));
+        ctx.stroke();
+      }
+    }
+
+    // center
+    ctx.fillStyle = "#172033";
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = "11px Inter, sans-serif";
+    ctx.fillStyle = "#172033";
+    ctx.fillText("lidar", cx + 8, cy + 4);
+  }
+
+  // ---------- demo controls ----------
+  $("#btnReset").addEventListener("click", () => {
+    cursor = 0;
+    corrupt = false;
+    $("#chkCorrupt").checked = false;
+    renderPacket();
+  });
+  $("#btnPrev").addEventListener("click", () => {
+    if (cursor > 0) {
+      cursor -= 1;
+      renderPacket();
+    }
+  });
+  $("#btnNext").addEventListener("click", () => {
+    if (cursor < LAP.length - 1) {
+      cursor += 1;
+      renderPacket();
+    }
+  });
+  $("#chkCorrupt").addEventListener("change", (e) => {
+    corrupt = e.target.checked;
+    renderPacket();
+  });
+
+  // ---------- angle gadget ----------
+  function updateAngle() {
+    const deg = parseFloat($("#angSlider").value);
+    const raw = encodeAngleRaw(deg);
+    const q = Math.round(deg * 64);
+    const lo = raw & 0xff;
+    const hi = (raw >> 8) & 0xff;
+
+    $("#angOut").innerHTML =
+      seg("raw word",
+        byteCell(raw & 0xff, "lo", "b-fsa") + byteCell((raw >> 8) & 0xff, "hi", "b-fsa")) +
+      seg("on the wire",
+        byteCell(lo, "FSA[0]", "b-fsa") + byteCell(hi, "FSA[1]", "b-fsa")) +
+      seg("decoded back",
+        '<span class="pill">' + decodeAngleRaw(raw).toFixed(4) + "°</span>");
+
+    $("#angMath").innerHTML =
+      "angle × 64 = 0x" + hex(q, 4) + " (" + q + ") → raw = (q &lt;&lt; 1) | 1 = " +
+      hex16(raw) + " → bytes " + hex(lo, 2) + " " + hex(hi, 2) +
+      ". Step size is 1/64° = 0.015625°.";
+  }
+  $("#angSlider").addEventListener("input", (e) => {
+    $("#angNum").value = parseFloat(e.target.value).toFixed(3);
+    updateAngle();
+  });
+  $("#angNum").addEventListener("input", (e) => {
+    const v = Math.max(0, Math.min(360, parseFloat(e.target.value) || 0));
+    $("#angSlider").value = v;
+    updateAngle();
+  });
+
+  // ---------- distance gadget ----------
+  function updateDistance() {
+    const mm = Math.max(0, Math.min(16383, Math.round(parseFloat($("#distSlider").value) || 0)));
+    const intensity = parseInt($("#intSlider").value, 10);
+    const flag = parseInt($("#flagSelect").value, 10);
+    const parts = encodeDistParts(mm, flag);
+    const back = decodeDistParts(parts.dlow, parts.dhigh);
+
+    $("#distOut").innerHTML =
+      seg("Si on the wire",
+        byteCell(intensity, "int", "b-int") +
+        byteCell(parts.dlow, "dlo", "b-dlow") +
+        byteCell(parts.dhigh, "dhi", "b-dhi"));
+
+    $("#distMath").innerHTML =
+      "mm = " + back.mm + " = 0x" + mm.toString(16).toUpperCase() +
+      ". Low 6 bits: 0x" + hex(mm & 0x3f, 2) +
+      " → dlow = (0x" + hex(mm & 0x3f, 2) + " &lt;&lt; 2) | flag = " + hex8(parts.dlow) +
+      ". dhigh = mm &gt;&gt; 6 = " + hex8(parts.dhigh) +
+      ". Decode: (" + hex8(parts.dhigh) + " &lt;&lt; 6) | (" +
+      hex8(parts.dlow) + " &gt;&gt; 2) = " + back.mm + " mm, flag " + back.flag + ".";
+  }
+  $("#distSlider").addEventListener("input", (e) => {
+    $("#distNum").value = e.target.value;
+    updateDistance();
+  });
+  $("#distNum").addEventListener("input", (e) => {
+    const v = Math.max(0, Math.min(16383, Math.round(parseFloat(e.target.value) || 0)));
+    $("#distSlider").value = Math.min(12000, v);
+    updateDistance();
+  });
+  $("#intSlider").addEventListener("input", updateDistance);
+  $("#flagSelect").addEventListener("change", updateDistance);
+
+  // ---------- IMU example frames ----------
+  function u16le(v) {
+    const x = v & 0xffff;
+    return [x & 0xff, (x >> 8) & 0xff];
+  }
+  function f32le(v) {
+    const buf = new ArrayBuffer(4);
+    new DataView(buf).setFloat32(0, v, true);
+    return Array.from(new Uint8Array(buf));
+  }
+  function imuFrame(fn, payload) {
+    const len = 5 + payload.length;
+    const bytes = [0x7e, 0x23, len, fn].concat(payload);
+    const sum = bytes.reduce((a, b) => (a + b) & 0xff, 0);
+    bytes.push(sum);
+    return bytes;
+  }
+  function renderImuStrip(el, bytes, fnLabel, fields) {
+    const parts = [];
+    parts.push(
+      seg("header",
+        byteCell(bytes[0], "7E", "b-ph", "Frame header byte 1") +
+        byteCell(bytes[1], "23", "b-ph", "Frame header byte 2"))
+    );
+    parts.push(seg("length", byteCell(bytes[2], "len", "b-lsn", "Total frame bytes")));
+    parts.push(seg("function", byteCell(bytes[3], fnLabel, "b-ct", "Frame function code")));
+    for (const f of fields) {
+      let cells = "";
+      for (const b of f.bytes) {
+        cells += byteCell(b, f.short, f.cls);
+      }
+      parts.push(seg(f.label, cells, f.tip || ""));
+    }
+    parts.push(seg("checksum",
+      byteCell(bytes[bytes.length - 1], "sum", "b-cs", "Sum of all preceding bytes, mod 256")));
+    el.innerHTML = parts.join("");
+  }
+
+  function renderImuExamples() {
+    // Raw frame: 9 int16 LE values
+    const rawFields = [];
+    const rawDefs = [
+      ["accel X", "-411", -411], ["accel Y", "-1814", -1814], ["accel Z", "-923", -923],
+      ["gyro X", "0", 0], ["gyro Y", "0", 0], ["gyro Z", "0", 0],
+      ["mag X", "0", 0], ["mag Y", "0", 0], ["mag Z", "0", 0],
+    ];
+    for (const [label, short, v] of rawDefs) {
+      rawFields.push({
+        label: label + " (" + v + ")",
+        short: short,
+        bytes: u16le(v),
+        cls: label.startsWith("accel") ? "b-fsa" : label.startsWith("gyro") ? "b-dlow" : "b-dhi",
+        tip: "int16 little-endian. " + v,
+      });
+    }
+    let rawPayload = [];
+    for (const v of [-411, -1814, -923, 0, 0, 0, 0, 0, 0]) rawPayload = rawPayload.concat(u16le(v));
+    renderImuStrip($("#imuRawStrip"), imuFrame(0x04, rawPayload), "0x04", rawFields);
+
+    // Quaternion frame: 4 float32 LE
+    const quatVals = [0.5290, -0.8323, 0.1536, 0.0209];
+    const quatNames = ["w", "x", "y", "z"];
+    const quatFields = quatVals.map((v, i) => ({
+      label: quatNames[i] + " (" + v.toFixed(4) + ")",
+      short: quatNames[i],
+      bytes: f32le(v),
+      cls: "b-fsa",
+      tip: "float32 little-endian. " + v,
+    }));
+    let quatPayload = [];
+    for (const v of quatVals) quatPayload = quatPayload.concat(f32le(v));
+    renderImuStrip($("#imuQuatStrip"), imuFrame(0x16, quatPayload), "0x16", quatFields);
+
+    // Euler frame: 3 float32 LE, radians
+    const eulerVals = [-2.0304, 0.1985, -0.2406];
+    const eulerNames = ["roll", "pitch", "yaw"];
+    const eulerFields = eulerVals.map((v, i) => ({
+      label: eulerNames[i] + " " + (v * 57.2957795).toFixed(2) + "°",
+      short: eulerNames[i],
+      bytes: f32le(v),
+      cls: "b-lsa",
+      tip: "float32 little-endian, radians. " + v,
+    }));
+    let eulerPayload = [];
+    for (const v of eulerVals) eulerPayload = eulerPayload.concat(f32le(v));
+    renderImuStrip($("#imuEulerStrip"), imuFrame(0x26, eulerPayload), "0x26", eulerFields);
+  }
+
+  // ---------- IMU converters ----------
+  const ACCEL_SCALE = 16.0 / 32767.0;
+  const GYRO_SCALE = 2000.0 / 32767.0;
+  function updateImuGadgets() {
+    const ar = parseFloat($("#accRawSlider").value) || 0;
+    const g = ar * ACCEL_SCALE;
+    $("#accG").textContent = g.toFixed(4) + " g";
+    $("#accMs2").textContent = (g * 9.81).toFixed(4) + " m/s²";
+
+    const gr = parseFloat($("#gyrRawSlider").value) || 0;
+    const dps = gr * GYRO_SCALE;
+    $("#gyrDps").textContent = dps.toFixed(3) + " °/s";
+    $("#gyrRad").textContent = ((dps * Math.PI) / 180).toFixed(5) + " rad/s";
+  }
+  $("#accRawSlider").addEventListener("input", (e) => {
+    $("#accRawNum").value = e.target.value;
+    updateImuGadgets();
+  });
+  $("#accRawNum").addEventListener("input", (e) => {
+    const v = Math.max(-32767, Math.min(32767, parseInt(e.target.value, 10) || 0));
+    $("#accRawSlider").value = v;
+    updateImuGadgets();
+  });
+  $("#gyrRawSlider").addEventListener("input", (e) => {
+    $("#gyrRawNum").value = e.target.value;
+    updateImuGadgets();
+  });
+  $("#gyrRawNum").addEventListener("input", (e) => {
+    const v = Math.max(-32767, Math.min(32767, parseInt(e.target.value, 10) || 0));
+    $("#gyrRawSlider").value = v;
+    updateImuGadgets();
+  });
+
+  // ---------- boot ----------
+  renderAnatomy();
+  renderPacket();
+  updateAngle();
+  updateDistance();
+  renderImuExamples();
+  updateImuGadgets();
+})();
+</script>
+</body>
+</html>

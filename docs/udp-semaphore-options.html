@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Legacy UDP encoder semaphore options</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #526079;
+      --line: #cbd5e1;
+      --paper: #f6f8fc;
+      --card: #ffffff;
+      --blue: #175cd3;
+      --blue-soft: #eaf2ff;
+      --green: #067647;
+      --green-soft: #e9f8f0;
+      --orange: #b54708;
+      --orange-soft: #fff4e5;
+      --red: #b42318;
+      --shadow: 0 8px 24px rgba(23, 32, 51, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 42px 0 56px;
+    }
+
+    header { margin-bottom: 28px; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 12px; font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.08; }
+    h2 { margin-bottom: 10px; font-size: 1.45rem; }
+    h3 { margin-bottom: 8px; font-size: 1.2rem; }
+    p { margin-bottom: 12px; }
+    .lede { max-width: 800px; color: var(--muted); font-size: 1.12rem; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.9rem; }
+
+    section {
+      margin-top: 22px;
+      padding: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .claim {
+      border-left: 6px solid var(--blue);
+      background: var(--blue-soft);
+      font-size: 1.08rem;
+      font-weight: 650;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: stretch;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .flow-node {
+      display: flex;
+      min-height: 116px;
+      flex-direction: column;
+      justify-content: center;
+      padding: 16px;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      text-align: center;
+      background: #fff;
+    }
+
+    .flow-node strong { display: block; font-size: 1.08rem; }
+    .flow-node small { display: block; margin-top: 5px; color: var(--muted); }
+    .flow-arrow { align-self: center; color: var(--blue); font-weight: 800; white-space: nowrap; }
+
+    .table-wrap { overflow-x: auto; margin: 16px 0 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tbody tr { cursor: pointer; transition: background 120ms ease; }
+    tbody tr:hover { background: #f1f5f9; }
+    tbody tr.active { background: var(--blue-soft); outline: 2px solid var(--blue); outline-offset: -2px; }
+    code, .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    code { padding: 2px 5px; border-radius: 4px; background: #eef2f7; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+    button {
+      padding: 10px 15px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--blue); color: var(--blue); }
+    button:focus-visible { outline: 3px solid #84adff; outline-offset: 2px; }
+    button.active, button[aria-pressed="true"] { border-color: var(--blue); background: var(--blue); color: #fff; }
+    button.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    button.primary:hover { background: #124eaf; }
+
+    .packet-explain {
+      min-height: 52px;
+      margin: 12px 0 0;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: #f1f5f9;
+    }
+
+    .option-grid, .loss-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .option-card {
+      padding: 20px;
+      border: 2px solid var(--line);
+      border-radius: 13px;
+      background: #fff;
+    }
+    .option-card.delta { border-top: 6px solid var(--green); }
+    .option-card.packet { border-top: 6px solid var(--orange); }
+    .option-card.selected { outline: 4px solid #84adff; outline-offset: 3px; }
+    .option-label { color: var(--muted); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .tag { display: inline-block; margin-bottom: 12px; padding: 4px 8px; border-radius: 5px; font-size: 0.78rem; font-weight: 800; }
+    .delta .tag { color: var(--green); background: var(--green-soft); }
+    .packet .tag { color: var(--orange); background: var(--orange-soft); }
+    .formula { margin: 14px 0; padding: 12px; border-radius: 8px; background: #f1f5f9; font-weight: 700; }
+    .option-card ul { padding-left: 20px; margin-bottom: 0; color: var(--muted); }
+    .option-card li { margin: 6px 0; }
+
+    .wheel-results { display: grid; gap: 9px; margin: 16px 0; }
+    .wheel-result {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .wheel-name { font-weight: 850; }
+    .wheel-delta { color: var(--muted); font-size: 0.9rem; }
+    .dots { display: flex; flex-wrap: wrap; gap: 5px; min-width: 80px; justify-content: flex-end; }
+    .dot { width: 15px; height: 15px; border-radius: 50%; background: var(--green); display: inline-block; }
+    .packet .dot { background: var(--orange); }
+    .dot.empty { width: auto; height: auto; border-radius: 0; background: transparent; color: var(--muted); font-size: 0.85rem; }
+    .total { padding: 10px 12px; border-radius: 8px; background: #f1f5f9; font-weight: 800; }
+
+    .loss-box { padding: 17px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+    .loss-box h3 { font-size: 1.05rem; }
+    .loss-box.delta { border-left: 5px solid var(--green); }
+    .loss-box.packet { border-left: 5px solid var(--orange); }
+    .big-number { display: block; margin: 8px 0; font-size: 2rem; line-height: 1.1; }
+    .loss-box.delta .big-number { color: var(--green); }
+    .loss-box.packet .big-number { color: var(--orange); }
+    .lost { color: var(--red); font-weight: 800; text-decoration: line-through; }
+
+    .decision { border: 2px solid var(--blue); background: var(--blue-soft); }
+    .decision p { max-width: 850px; }
+    .choice-status { min-height: 28px; margin-top: 12px; font-weight: 800; color: var(--blue); }
+    .footer-note { margin: 22px 0 0; color: var(--muted); font-size: 0.88rem; text-align: center; }
+
+    @media (max-width: 800px) {
+      main { width: min(100% - 20px, 1180px); padding-top: 24px; }
+      section { padding: 17px; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); justify-self: center; }
+      .flow-node { min-height: 88px; }
+      .option-grid, .loss-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Zephyr firmware decision</p>
+    <h1>UDP packets → encoder semaphores</h1>
+    <p class="lede">Legacy design comparison. The current protocol uses seven-byte packets: [sequence BE32][pack type][wheel][direction], with one tick per packet. This page preserves the earlier semaphore-design discussion; it is not the current wire format.</p>
+  </header>
+
+  <section class="claim">
+    The question is: <strong>should one UDP packet cause one release per changed encoder count, or one release per wheel?</strong>
+    <div class="flow" aria-label="Data flow from the Mac to the ESP32-S3">
+      <div class="flow-node"><strong>Mac · MuJoCo</strong><small>absolute, unwrapped ticks</small></div>
+      <div class="flow-arrow">UDP 50 Hz →</div>
+      <div class="flow-node"><strong>ESP32-S3 · Zephyr</strong><small>validate and parse packet</small></div>
+      <div class="flow-arrow">release →</div>
+      <div class="flow-node"><strong>FL · FR · RL · RR</strong><small>four semaphores; later GPIO ISR</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>1. Start with the same input packets</h2>
+    <p>Each row is one UDP datagram. The tick values are absolute counts, not frequencies. Select a row to compare it with the previous row.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Packet</th><th>seq</th><th>sim_ms</th><th>FL</th><th>FR</th><th>RL</th><th>RR</th></tr>
+        </thead>
+        <tbody>
+          <tr data-packet="0" class="active"><td>A · first packet</td><td>10</td><td>1000</td><td>100</td><td>200</td><td>300</td><td>400</td></tr>
+          <tr data-packet="1"><td>B · 20 ms later</td><td>11</td><td>1020</td><td>103</td><td>198</td><td>300</td><td>405</td></tr>
+          <tr data-packet="2"><td>C · 20 ms later</td><td>12</td><td>1040</td><td>103</td><td>195</td><td>302</td><td>405</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="controls" aria-label="Packet controls">
+      <button type="button" data-packet-button="0" class="active">Packet A</button>
+      <button type="button" data-packet-button="1">Packet B</button>
+      <button type="button" data-packet-button="2">Packet C</button>
+      <button type="button" id="play">Play packets</button>
+    </div>
+    <p class="packet-explain" id="packet-explain" aria-live="polite"></p>
+    <p class="small muted">Wire format: <code>T &lt;seq&gt; &lt;sim_ms&gt; &lt;tFL&gt; &lt;tFR&gt; &lt;tRL&gt; &lt;tRR&gt;</code>. A negative delta means reverse motion.</p>
+  </section>
+
+  <section>
+    <h2>2. Compare the two release rules</h2>
+    <p>Each filled circle means <strong>one semaphore release</strong>. The numbers below update when you select a packet.</p>
+    <div class="option-grid">
+      <article class="option-card delta" id="card-delta">
+        <div class="option-label">Option 1</div>
+        <span class="tag">Encoder-edge-like</span>
+        <h3>Once per tick delta</h3>
+        <p>Compare the new absolute ticks with the previous packet. Release the wheel semaphore once for every count in the difference.</p>
+        <div class="formula mono">releases = abs(new ticks − previous ticks)</div>
+        <div class="wheel-results" id="delta-wheels"></div>
+        <div class="total" id="delta-total"></div>
+        <ul>
+          <li>A delta of <strong>+3</strong> causes three releases.</li>
+          <li>A delta of <strong>−2</strong> causes two releases in the reverse direction.</li>
+          <li>A delta of <strong>0</strong> causes no release.</li>
+          <li>In this example, packet A sets the baseline. It releases nothing.</li>
+        </ul>
+      </article>
+
+      <article class="option-card packet" id="card-packet">
+        <div class="option-label">Option 2</div>
+        <span class="tag">Periodic-update-like</span>
+        <h3>Once per wheel per packet</h3>
+        <p>Release each wheel semaphore once for every valid packet. Store the absolute ticks and direction separately.</p>
+        <div class="formula mono">releases = 1 for each of FL, FR, RL, RR</div>
+        <div class="wheel-results" id="packet-wheels"></div>
+        <div class="total" id="packet-total"></div>
+        <ul>
+          <li>Every valid packet, including A, gives every wheel one release.</li>
+          <li>Packet B and packet C each cause four more releases.</li>
+          <li>A wheel with <strong>0</strong> delta still gets one release.</li>
+          <li>The release does not say how many encoder counts changed.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. See why packet loss changes the answer</h2>
+    <p>Imagine packet B is lost. Packet C still arrives. The Mac sent A, B, C; the ESP32-S3 receives only A and C.</p>
+    <p class="mono">A = [100, 200, 300, 400] · <span class="lost">B = [103, 198, 300, 405]</span> · C = [103, 195, 302, 405]</p>
+    <div class="loss-grid">
+      <div class="loss-box delta">
+        <h3>Option 1 · tick deltas</h3>
+        <p>Compare C directly with A. The net deltas are <strong>+3, −5, +2, +5</strong>.</p>
+        <span class="big-number">15 releases</span>
+        <p class="small">This catches up the net count change in this example. Direction reversals inside a lost interval still need a separate rule.</p>
+      </div>
+      <div class="loss-box packet">
+        <h3>Option 2 · packet updates</h3>
+        <p>Four releases arrive for A and four for C. The four update releases belonging to B never arrive.</p>
+        <span class="big-number">8 releases</span>
+        <p class="small">The receiver cannot reconstruct the missing periodic update from the next packet.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="decision">
+    <h2>Your decision</h2>
+    <p><strong>Which interrupt pattern should the Zephyr firmware simulate?</strong></p>
+    <p>Reply with <strong>Option 1</strong> for one release per encoder count, or <strong>Option 2</strong> for one release per wheel per packet.</p>
+    <div class="controls">
+      <button type="button" class="primary" id="choose-delta">Choose Option 1</button>
+      <button type="button" class="primary" id="choose-packet">Choose Option 2</button>
+    </div>
+    <div class="choice-status" id="choice-status" aria-live="polite">No option selected on this page yet.</div>
+    <p class="small">This page only explains the choice. It does not change the firmware or the Mac sender.</p>
+  </section>
+
+  <p class="footer-note">No GPIO pins, Pico, USB serial stream, or Arduino encoder library are involved in this comparison.</p>
+</main>
+
+<script>
+  (() => {
+    const packets = [
+      { label: "A", seq: 10, sim: 1000, ticks: [100, 200, 300, 400] },
+      { label: "B", seq: 11, sim: 1020, ticks: [103, 198, 300, 405] },
+      { label: "C", seq: 12, sim: 1040, ticks: [103, 195, 302, 405] }
+    ];
+    const wheels = ["FL", "FR", "RL", "RR"];
+    let current = 0;
+    let timer = null;
+
+    const byId = (id) => document.getElementById(id);
+    const signed = (value) => value > 0 ? `+${value}` : String(value);
+
+    function makeDots(container, count, emptyText) {
+      container.replaceChildren();
+      if (count === 0) {
+        const empty = document.createElement("span");
+        empty.className = "dot empty";
+        empty.textContent = emptyText;
+        container.appendChild(empty);
+        return;
+      }
+      for (let i = 0; i < count; i += 1) {
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.setAttribute("aria-hidden", "true");
+        container.appendChild(dot);
+      }
+    }
+
+    function renderWheelResults(containerId, deltas, mode) {
+      const container = byId(containerId);
+      container.replaceChildren();
+      let total = 0;
+
+      wheels.forEach((wheel, index) => {
+        const delta = deltas[index];
+        const releases = mode === "delta" ? Math.abs(delta) : 1;
+        total += releases;
+
+        const row = document.createElement("div");
+        row.className = "wheel-result";
+
+        const name = document.createElement("span");
+        name.className = "wheel-name";
+        name.textContent = wheel;
+
+        const detail = document.createElement("span");
+        detail.className = "wheel-delta";
+        detail.textContent = mode === "delta" ? `delta ${signed(delta)}` : `delta ${signed(delta)} · one update`;
+
+        const dots = document.createElement("span");
+        dots.className = "dots";
+        dots.setAttribute("aria-label", `${releases} ${releases === 1 ? "release" : "releases"}`);
+        makeDots(dots, releases, mode === "delta" ? "0 releases" : "1 release");
+
+        row.append(name, detail, dots);
+        container.appendChild(row);
+      });
+      return total;
+    }
+
+    function render() {
+      const packet = packets[current];
+      const previous = current > 0 ? packets[current - 1] : null;
+      const deltas = previous ? packet.ticks.map((value, i) => value - previous.ticks[i]) : [0, 0, 0, 0];
+
+      document.querySelectorAll("tr[data-packet]").forEach((row) => {
+        row.classList.toggle("active", Number(row.dataset.packet) === current);
+      });
+      document.querySelectorAll("[data-packet-button]").forEach((button) => {
+        const active = Number(button.dataset.packetButton) === current;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+
+      byId("packet-explain").textContent = previous
+        ? `Packet ${packet.label}: seq ${packet.seq}, sim_ms ${packet.sim}. Compared with packet ${previous.label}, the deltas are ${deltas.map(signed).join(", ")} for FL, FR, RL, RR.`
+        : `Packet ${packet.label}: seq ${packet.seq}, sim_ms ${packet.sim}. This is the baseline. Option 1 has no previous packet to compare.`;
+
+      const deltaTotal = renderWheelResults("delta-wheels", deltas, "delta");
+      const packetTotal = renderWheelResults("packet-wheels", deltas, "packet");
+      byId("delta-total").textContent = previous
+        ? `This transition: ${deltaTotal} releases across all four wheels.`
+        : "Baseline packet: 0 releases in Option 1.";
+      byId("packet-total").textContent = `This packet: ${packetTotal} releases across all four wheels.`;
+    }
+
+    function stopPlayback() {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+      byId("play").textContent = "Play packets";
+    }
+
+    function selectPacket(index) {
+      stopPlayback();
+      current = index;
+      render();
+    }
+
+    document.querySelectorAll("tr[data-packet]").forEach((row) => {
+      row.addEventListener("click", () => selectPacket(Number(row.dataset.packet)));
+    });
+    document.querySelectorAll("[data-packet-button]").forEach((button) => {
+      button.addEventListener("click", () => selectPacket(Number(button.dataset.packetButton)));
+    });
+
+    byId("play").addEventListener("click", () => {
+      if (timer !== null) {
+        stopPlayback();
+        return;
+      }
+      current = 0;
+      render();
+      byId("play").textContent = "Stop playback";
+      timer = window.setInterval(() => {
+        current = (current + 1) % packets.length;
+        render();
+      }, 1400);
+    });
+
+    function choose(option) {
+      const delta = option === "delta";
+      byId("card-delta").classList.toggle("selected", delta);
+      byId("card-packet").classList.toggle("selected", !delta);
+      byId("choose-delta").setAttribute("aria-pressed", String(delta));
+      byId("choose-packet").setAttribute("aria-pressed", String(!delta));
+      byId("choice-status").textContent = delta
+        ? "Option 1 selected on this page. Reply ‘Option 1’ to the agent."
+        : "Option 2 selected on this page. Reply ‘Option 2’ to the agent.";
+    }
+
+    byId("choose-delta").addEventListener("click", () => choose("delta"));
+    byId("choose-packet").addEventListener("click", () => choose("packet"));
+    render();
+  })();
+</script>
+</body>
+</html>

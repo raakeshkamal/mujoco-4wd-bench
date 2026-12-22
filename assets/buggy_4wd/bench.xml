@@ -1,0 +1,387 @@
+<mujoco model="buggy_4wd_market_bench">
+  <compiler angle="radian" meshdir="assets" texturedir="." autolimits="true"/>
+  <option timestep="0.001" integrator="implicitfast" cone="elliptic" impratio="10"/>
+  <visual>
+    <headlight ambient="0.34 0.34 0.36" diffuse="0.42 0.42 0.42" specular="0.14 0.14 0.14"/>
+    <global azimuth="0" elevation="-12" fovy="55" offwidth="1920" offheight="1080"/>
+    <quality shadowsize="2048"/>
+    <map znear="0.005" zfar="60"/>
+  </visual>
+  <statistic center="0 0 0.25" extent="0.8"/>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.62 0.72 0.82" rgb2="0.92 0.95 0.98" width="512" height="512"/>
+    <texture name="floor_tex" type="2d" file="assets/world/textures/floor_tiles_08_diff_1k.png"/>
+    <material name="floor_mat" texture="floor_tex" texrepeat="20 20" texuniform="true" reflectance="0.2" specular="0.32" shininess="0.35"/>
+    <texture name="wall_tex" type="2d" file="assets/world/textures/plaster_wall_diff_1k.png"/>
+    <material name="wall_mat" texture="wall_tex" texrepeat="6 3" texuniform="true" specular="0.08" shininess="0.1"/>
+    <texture name="sign_tex" type="2d" file="assets/world/textures/market_sign.png"/>
+    <material name="sign_mat" texture="sign_tex" specular="0.15" shininess="0.2"/>
+    <material name="lamp_mat" rgba="1.0 0.98 0.9 1" specular="0.4" shininess="0.5"/>
+    <material name="strip_mat" rgba="0.10 0.12 0.14 1" specular="0.2" shininess="0.2"/>
+    <material name="price_yellow" rgba="0.95 0.8 0.2 1"/>
+    <texture name="tex_worn_metal_rack" type="2d" file="assets/world/polyhaven/worn_metal_rack/worn_metal_rack_diff_1k.png"/>
+    <material name="mat_worn_metal_rack" texture="tex_worn_metal_rack" specular="0.32" shininess="0.4"/>
+    <mesh name="mesh_worn_metal_rack" file="world/polyhaven/worn_metal_rack/worn_metal_rack.obj" scale="0.35 0.35 0.35"/>
+    <texture name="tex_CheeseBox_01" type="2d" file="assets/world/polyhaven/CheeseBox_01/CheeseBox_01_diff_1k.png"/>
+    <material name="mat_CheeseBox_01" texture="tex_CheeseBox_01" specular="0.32" shininess="0.4"/>
+    <mesh name="mesh_CheeseBox_01" file="world/polyhaven/CheeseBox_01/CheeseBox_01.obj" scale="0.35 0.35 0.35"/>
+    <texture name="tex_russian_food_cans_01" type="2d" file="assets/world/polyhaven/russian_food_cans_01/russian_food_cans_01_diff_1k.png"/>
+    <material name="mat_russian_food_cans_01" texture="tex_russian_food_cans_01" specular="0.32" shininess="0.4"/>
+    <mesh name="mesh_russian_food_cans_01" file="world/polyhaven/russian_food_cans_01/russian_food_cans_01.obj" scale="0.35 0.35 0.35"/>
+    <texture name="tex_bananas" type="2d" file="assets/world/polyhaven/bananas/bananas_diff_1k.png"/>
+    <material name="mat_bananas" texture="tex_bananas" specular="0.32" shininess="0.4"/>
+    <mesh name="mesh_bananas" file="world/polyhaven/bananas/bananas.obj" scale="0.35 0.35 0.35"/>
+    <texture name="tex_food_apple_01" type="2d" file="assets/world/polyhaven/food_apple_01/food_apple_01_diff_1k.png"/>
+    <material name="mat_food_apple_01" texture="tex_food_apple_01" specular="0.32" shininess="0.4"/>
+    <mesh name="mesh_food_apple_01" file="world/polyhaven/food_apple_01/food_apple_01.obj" scale="0.35 0.35 0.35"/>
+    <texture name="tex_wine_bottles_01" type="2d" file="assets/world/polyhaven/wine_bottles_01/wine_bottles_01_diff_1k.png"/>
+    <material name="mat_wine_bottles_01" texture="tex_wine_bottles_01" specular="0.32" shininess="0.4"/>
+    <mesh name="mesh_wine_bottles_01" file="world/polyhaven/wine_bottles_01/wine_bottles_01.obj" scale="0.35 0.35 0.35"/>
+    <texture name="tex_cardboard_box_01" type="2d" file="assets/world/polyhaven/cardboard_box_01/cardboard_box_01_diff_1k.png"/>
+    <material name="mat_cardboard_box_01" texture="tex_cardboard_box_01" specular="0.32" shininess="0.4"/>
+    <mesh name="mesh_cardboard_box_01" file="world/polyhaven/cardboard_box_01/cardboard_box_01.obj" scale="0.35 0.35 0.35"/>
+    <texture name="tex_wooden_crate_01" type="2d" file="assets/world/polyhaven/wooden_crate_01/wooden_crate_01_diff_1k.png"/>
+    <material name="mat_wooden_crate_01" texture="tex_wooden_crate_01" specular="0.32" shininess="0.4"/>
+    <mesh name="mesh_wooden_crate_01" file="world/polyhaven/wooden_crate_01/wooden_crate_01.obj" scale="0.35 0.35 0.35"/>
+    <texture name="tex_plastic_crate_01" type="2d" file="assets/world/polyhaven/plastic_crate_01/plastic_crate_01_diff_1k.png"/>
+    <material name="mat_plastic_crate_01" texture="tex_plastic_crate_01" specular="0.32" shininess="0.4"/>
+    <mesh name="mesh_plastic_crate_01" file="world/polyhaven/plastic_crate_01/plastic_crate_01.obj" scale="0.35 0.35 0.35"/>
+    <texture name="tex_multi_cleaner_bottle" type="2d" file="assets/world/polyhaven/multi_cleaner_bottle/multi_cleaner_bottle_diff_1k.png"/>
+    <material name="mat_multi_cleaner_bottle" texture="tex_multi_cleaner_bottle" specular="0.32" shininess="0.4"/>
+    <mesh name="mesh_multi_cleaner_bottle" file="world/polyhaven/multi_cleaner_bottle/multi_cleaner_bottle.obj" scale="0.35 0.35 0.35"/>
+    <mesh name="mesh_cart" file="world/polyhaven/industrial_storage_cart/industrial_storage_cart.obj" scale="0.19250 0.19250 0.19250"/>
+    <texture name="tex_cart" type="2d" file="assets/world/polyhaven/industrial_storage_cart/industrial_storage_cart_diff_1k.png"/>
+    <material name="mat_cart" texture="tex_cart" specular="0.3" shininess="0.4"/>
+    <mesh name="buggy_chassis_top" file="car/chassis_top.stl"/>
+    <mesh name="buggy_chassis_bottom" file="car/chassis_bottom.stl"/>
+    <mesh name="buggy_motors" file="car/motors.stl"/>
+    <mesh name="buggy_standoffs" file="car/standoffs.stl"/>
+    <mesh name="buggy_mounts" file="car/mounts.stl"/>
+    <mesh name="buggy_steel" file="car/steel.stl"/>
+    <mesh name="buggy_wheel_left_tire" file="car/wheel_left_tire.stl"/>
+    <mesh name="buggy_wheel_left_rim" file="car/wheel_left_rim.stl"/>
+    <mesh name="buggy_wheel_right_tire" file="car/wheel_right_tire.stl"/>
+    <mesh name="buggy_wheel_right_rim" file="car/wheel_right_rim.stl"/>
+    <material name="mat_buggy_top" rgba="0.66 0.68 0.71 1" specular="0.3" shininess="0.35"/>
+    <material name="mat_buggy_bottom" rgba="0.10 0.11 0.12 1" specular="0.28" shininess="0.3"/>
+    <material name="mat_buggy_motors" rgba="0.91 0.84 0.12 1" specular="0.35" shininess="0.4"/>
+    <material name="mat_buggy_standoffs" rgba="0.78 0.62 0.20 1" specular="0.4" shininess="0.5"/>
+    <material name="mat_buggy_mounts" rgba="0.13 0.14 0.15 1" specular="0.3" shininess="0.3"/>
+    <material name="mat_buggy_steel" rgba="0.70 0.72 0.75 1" specular="0.35" shininess="0.4"/>
+    <material name="mat_buggy_tire" rgba="0.065 0.065 0.07 1" specular="0.12" shininess="0.2"/>
+    <material name="mat_buggy_rim" rgba="0.91 0.84 0.12 1" specular="0.3" shininess="0.35"/>
+  </asset>
+  <worldbody>
+    <light name="store_sun" directional="true" pos="0 0 2.2" dir="-0.2 0.25 -1" diffuse="0.55 0.55 0.52" specular="0.25 0.25 0.25" castshadow="true"/>
+    <light name="lamp_light_0" directional="false" pos="-0.8400 0 0.9275" dir="0 0 -1" diffuse="0.55 0.53 0.46" specular="0.12 0.12 0.12" attenuation="0 0 0.408" cutoff="1.750"/>
+    <light name="lamp_light_1" directional="false" pos="0.0000 0 0.9275" dir="0 0 -1" diffuse="0.55 0.53 0.46" specular="0.12 0.12 0.12" attenuation="0 0 0.408" cutoff="1.750"/>
+    <light name="lamp_light_2" directional="false" pos="0.8400 0 0.9275" dir="0 0 -1" diffuse="0.55 0.53 0.46" specular="0.12 0.12 0.12" attenuation="0 0 0.408" cutoff="1.750"/>
+    <geom name="floor" type="plane" size="0 0 0.05" material="floor_mat" contype="4" conaffinity="7" friction="0.4 0.005 0.0001"/>
+    <geom name="back_wall" type="plane" pos="1.5575 0.0000 0.7000" quat="-0.500000 -0.500000 0.500000 0.500000" size="2.4500 0.7000 0.05" material="wall_mat" contype="0" conaffinity="0"/>
+    <geom name="sign" type="plane" pos="1.5505 0.0000 0.8925" quat="-0.500000 -0.500000 0.500000 0.500000" size="0.2975 0.0735 0.05" material="sign_mat" contype="0" conaffinity="0"/>
+    <geom name="rear_wall" type="plane" pos="-1.5575 0.0000 0.7000" quat="0.500000 0.500000 0.500000 0.500000" size="2.4500 0.7000 0.05" material="wall_mat" contype="0" conaffinity="0"/>
+    <geom name="back_wall_col" type="box" pos="1.5575 0.0000 0.7000" size="0.0175 2.4500 0.7000" group="3" contype="4" conaffinity="7"/>
+    <geom name="rear_wall_col" type="box" pos="-1.5575 0.0000 0.7000" size="0.0175 2.4500 0.7000" group="3" contype="4" conaffinity="7"/>
+    <geom name="panel_-2.7_-0.75" type="box" pos="-0.9450 -0.2625 1.0570" size="0.1680 0.0350 0.0042" material="lamp_mat" contype="0" conaffinity="0"/>
+    <geom name="panel_-2.7_0.75" type="box" pos="-0.9450 0.2625 1.0570" size="0.1680 0.0350 0.0042" material="lamp_mat" contype="0" conaffinity="0"/>
+    <geom name="panel_-0.9_-0.75" type="box" pos="-0.3150 -0.2625 1.0570" size="0.1680 0.0350 0.0042" material="lamp_mat" contype="0" conaffinity="0"/>
+    <geom name="panel_-0.9_0.75" type="box" pos="-0.3150 0.2625 1.0570" size="0.1680 0.0350 0.0042" material="lamp_mat" contype="0" conaffinity="0"/>
+    <geom name="panel_0.9_-0.75" type="box" pos="0.3150 -0.2625 1.0570" size="0.1680 0.0350 0.0042" material="lamp_mat" contype="0" conaffinity="0"/>
+    <geom name="panel_0.9_0.75" type="box" pos="0.3150 0.2625 1.0570" size="0.1680 0.0350 0.0042" material="lamp_mat" contype="0" conaffinity="0"/>
+    <geom name="panel_2.7_-0.75" type="box" pos="0.9450 -0.2625 1.0570" size="0.1680 0.0350 0.0042" material="lamp_mat" contype="0" conaffinity="0"/>
+    <geom name="panel_2.7_0.75" type="box" pos="0.9450 0.2625 1.0570" size="0.1680 0.0350 0.0042" material="lamp_mat" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_worn_metal_rack" material="mat_worn_metal_rack" pos="-0.8400 0.7000 0.0000" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom name="rack_col_1_0" type="box" pos="-0.8400 0.7000 0.3325" size="0.1601 0.1050 0.3325" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_bananas" material="mat_bananas" pos="-0.8750 0.6510 0.1673" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.7560 0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.7175 0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.7350 0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.9415 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.8400 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.7385 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_wine_bottles_01" material="mat_wine_bottles_01" pos="-0.8505 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.7315 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.7000 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_cardboard_box_01" material="mat_cardboard_box_01" pos="-0.8400 0.7000 0.6674" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_worn_metal_rack" material="mat_worn_metal_rack" pos="-0.5075 0.7000 0.0000" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom name="rack_col_1_1" type="box" pos="-0.5075 0.7000 0.3325" size="0.1601 0.1050 0.3325" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_plastic_crate_01" material="mat_plastic_crate_01" pos="-0.5775 0.6755 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.6020 0.6685 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.5705 0.7000 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.6020 0.7105 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.5565 0.6580 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.5845 0.6860 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.4200 0.6440 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.3850 0.6440 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="-0.6055 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="-0.5075 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="-0.4095 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.3675 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="-0.6055 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="-0.5075 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="-0.4095 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.3815 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.3605 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_cardboard_box_01" material="mat_cardboard_box_01" pos="-0.5075 0.7000 0.6674" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_worn_metal_rack" material="mat_worn_metal_rack" pos="-0.1750 0.7000 0.0000" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom name="rack_col_1_2" type="box" pos="-0.1750 0.7000 0.3325" size="0.1601 0.1050 0.3325" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_wine_bottles_01" material="mat_wine_bottles_01" pos="-0.1890 0.6440 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.0525 0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.0875 0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.2625 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.1505 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.0665 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.0350 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.2765 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.1750 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.0735 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.0455 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_wooden_crate_01" material="mat_wooden_crate_01" pos="-0.1750 0.6755 0.6678" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_worn_metal_rack" material="mat_worn_metal_rack" pos="0.1575 0.7000 0.0000" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom name="rack_col_1_3" type="box" pos="0.1575 0.7000 0.3325" size="0.1601 0.1050 0.3325" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_bananas" material="mat_bananas" pos="0.1225 0.6510 0.1673" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.2415 0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.2800 0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.2625 0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.0560 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.1575 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.2590 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_wine_bottles_01" material="mat_wine_bottles_01" pos="0.1470 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.2660 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.2975 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_cardboard_box_01" material="mat_cardboard_box_01" pos="0.1575 0.7000 0.6674" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_worn_metal_rack" material="mat_worn_metal_rack" pos="0.4900 0.7000 0.0000" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom name="rack_col_1_4" type="box" pos="0.4900 0.7000 0.3325" size="0.1601 0.1050 0.3325" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_plastic_crate_01" material="mat_plastic_crate_01" pos="0.4200 0.6755 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.3955 0.6685 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.4270 0.7000 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.3955 0.7105 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.4410 0.6580 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.4130 0.6860 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.5775 0.6440 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.6125 0.6440 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="0.3920 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="0.4900 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="0.5880 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.6300 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="0.3920 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="0.4900 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="0.5880 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.6160 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.6370 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_cardboard_box_01" material="mat_cardboard_box_01" pos="0.4900 0.7000 0.6674" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_worn_metal_rack" material="mat_worn_metal_rack" pos="0.8225 0.7000 0.0000" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom name="rack_col_1_5" type="box" pos="0.8225 0.7000 0.3325" size="0.1601 0.1050 0.3325" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_wine_bottles_01" material="mat_wine_bottles_01" pos="0.8085 0.6440 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.9450 0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.9100 0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.7350 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.8470 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.9310 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.9625 0.6440 0.3220" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.7210 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.8225 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.9240 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.9520 0.6440 0.4970" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_wooden_crate_01" material="mat_wooden_crate_01" pos="0.8225 0.6755 0.6678" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_worn_metal_rack" material="mat_worn_metal_rack" pos="-0.8400 -0.7000 0.0000" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom name="rack_col_-1_0" type="box" pos="-0.8400 -0.7000 0.3325" size="0.1601 0.1050 0.3325" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_bananas" material="mat_bananas" pos="-0.8750 -0.6510 0.1673" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.7560 -0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.7175 -0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.7350 -0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.9415 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.8400 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.7385 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_wine_bottles_01" material="mat_wine_bottles_01" pos="-0.8505 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.7315 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.7000 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_cardboard_box_01" material="mat_cardboard_box_01" pos="-0.8400 -0.7000 0.6674" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_worn_metal_rack" material="mat_worn_metal_rack" pos="-0.5075 -0.7000 0.0000" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom name="rack_col_-1_1" type="box" pos="-0.5075 -0.7000 0.3325" size="0.1601 0.1050 0.3325" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_plastic_crate_01" material="mat_plastic_crate_01" pos="-0.5775 -0.6755 0.1540" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.6020 -0.6685 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.5705 -0.7000 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.6020 -0.7105 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.5565 -0.6580 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.5845 -0.6860 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.4200 -0.6440 0.1540" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.3850 -0.6440 0.1540" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="-0.6055 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="-0.5075 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="-0.4095 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.3675 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="-0.6055 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="-0.5075 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="-0.4095 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.3815 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.3605 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_cardboard_box_01" material="mat_cardboard_box_01" pos="-0.5075 -0.7000 0.6674" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_worn_metal_rack" material="mat_worn_metal_rack" pos="-0.1750 -0.7000 0.0000" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom name="rack_col_-1_2" type="box" pos="-0.1750 -0.7000 0.3325" size="0.1601 0.1050 0.3325" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_wine_bottles_01" material="mat_wine_bottles_01" pos="-0.1890 -0.6440 0.1540" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.0525 -0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="-0.0875 -0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.2625 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.1505 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.0665 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.0350 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.2765 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.1750 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="-0.0735 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="-0.0455 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_wooden_crate_01" material="mat_wooden_crate_01" pos="-0.1750 -0.6755 0.6678" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_worn_metal_rack" material="mat_worn_metal_rack" pos="0.1575 -0.7000 0.0000" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom name="rack_col_-1_3" type="box" pos="0.1575 -0.7000 0.3325" size="0.1601 0.1050 0.3325" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_bananas" material="mat_bananas" pos="0.1225 -0.6510 0.1673" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.2415 -0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.2800 -0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.2625 -0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.0560 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.1575 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.2590 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_wine_bottles_01" material="mat_wine_bottles_01" pos="0.1470 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.2660 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.2975 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_cardboard_box_01" material="mat_cardboard_box_01" pos="0.1575 -0.7000 0.6674" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_worn_metal_rack" material="mat_worn_metal_rack" pos="0.4900 -0.7000 0.0000" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom name="rack_col_-1_4" type="box" pos="0.4900 -0.7000 0.3325" size="0.1601 0.1050 0.3325" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_plastic_crate_01" material="mat_plastic_crate_01" pos="0.4200 -0.6755 0.1540" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.3955 -0.6685 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.4270 -0.7000 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.3955 -0.7105 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.4410 -0.6580 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.4130 -0.6860 0.1802" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.5775 -0.6440 0.1540" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.6125 -0.6440 0.1540" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="0.3920 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="0.4900 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="0.5880 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.6300 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="0.3920 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="0.4900 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_russian_food_cans_01" material="mat_russian_food_cans_01" pos="0.5880 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.6160 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.6370 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_cardboard_box_01" material="mat_cardboard_box_01" pos="0.4900 -0.7000 0.6674" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_worn_metal_rack" material="mat_worn_metal_rack" pos="0.8225 -0.7000 0.0000" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom name="rack_col_-1_5" type="box" pos="0.8225 -0.7000 0.3325" size="0.1601 0.1050 0.3325" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_wine_bottles_01" material="mat_wine_bottles_01" pos="0.8085 -0.6440 0.1540" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.9450 -0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_food_apple_01" material="mat_food_apple_01" pos="0.9100 -0.6370 0.1540" euler="0 0 0.0000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.7350 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.8470 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.9310 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.9625 -0.6440 0.3220" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.7210 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.8225 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_CheeseBox_01" material="mat_CheeseBox_01" pos="0.9240 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_multi_cleaner_bottle" material="mat_multi_cleaner_bottle" pos="0.9520 -0.6440 0.4970" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_wooden_crate_01" material="mat_wooden_crate_01" pos="0.8225 -0.6755 0.6678" euler="0 0 3.1416" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_cart" material="mat_cart" pos="1.2425 0.2975 0.0000" euler="0 0 0.3500" contype="0" conaffinity="0"/>
+    <geom name="storage_cart_col" type="box" pos="1.2425 0.2975 0.1330" size="0.1540 0.1050 0.1330" group="3" contype="4" conaffinity="7"/>
+    <geom type="mesh" mesh="mesh_cardboard_box_01" material="mat_cardboard_box_01" pos="1.1725 -0.3325 0.0024" euler="0 0 0.3000" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_cardboard_box_01" material="mat_cardboard_box_01" pos="1.1725 -0.3325 0.1215" euler="0 0 -0.1200" contype="0" conaffinity="0"/>
+    <geom type="mesh" mesh="mesh_wooden_crate_01" material="mat_wooden_crate_01" pos="-1.3125 0.3325 0.0028" euler="0 0 0.1500" contype="0" conaffinity="0"/>
+    <geom name="tag_1_0_0" type="box" pos="-0.8400 0.5932 0.1330" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_1_0_1" type="box" pos="-0.8400 0.5932 0.3010" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_1_0_2" type="box" pos="-0.8400 0.5932 0.4760" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="strip_1_0" type="box" pos="-0.8400 0.5943 0.1540" size="0.1601 0.0014 0.0070" material="strip_mat" contype="0" conaffinity="0"/>
+    <geom name="tag_1_1_0" type="box" pos="-0.5075 0.5932 0.1330" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_1_1_1" type="box" pos="-0.5075 0.5932 0.3010" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_1_1_2" type="box" pos="-0.5075 0.5932 0.4760" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="strip_1_1" type="box" pos="-0.5075 0.5943 0.1540" size="0.1601 0.0014 0.0070" material="strip_mat" contype="0" conaffinity="0"/>
+    <geom name="tag_1_2_0" type="box" pos="-0.1750 0.5932 0.1330" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_1_2_1" type="box" pos="-0.1750 0.5932 0.3010" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_1_2_2" type="box" pos="-0.1750 0.5932 0.4760" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="strip_1_2" type="box" pos="-0.1750 0.5943 0.1540" size="0.1601 0.0014 0.0070" material="strip_mat" contype="0" conaffinity="0"/>
+    <geom name="tag_1_3_0" type="box" pos="0.1575 0.5932 0.1330" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_1_3_1" type="box" pos="0.1575 0.5932 0.3010" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_1_3_2" type="box" pos="0.1575 0.5932 0.4760" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="strip_1_3" type="box" pos="0.1575 0.5943 0.1540" size="0.1601 0.0014 0.0070" material="strip_mat" contype="0" conaffinity="0"/>
+    <geom name="tag_1_4_0" type="box" pos="0.4900 0.5932 0.1330" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_1_4_1" type="box" pos="0.4900 0.5932 0.3010" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_1_4_2" type="box" pos="0.4900 0.5932 0.4760" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="strip_1_4" type="box" pos="0.4900 0.5943 0.1540" size="0.1601 0.0014 0.0070" material="strip_mat" contype="0" conaffinity="0"/>
+    <geom name="tag_1_5_0" type="box" pos="0.8225 0.5932 0.1330" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_1_5_1" type="box" pos="0.8225 0.5932 0.3010" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_1_5_2" type="box" pos="0.8225 0.5932 0.4760" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="strip_1_5" type="box" pos="0.8225 0.5943 0.1540" size="0.1601 0.0014 0.0070" material="strip_mat" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_0_0" type="box" pos="-0.8400 -0.5932 0.1330" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_0_1" type="box" pos="-0.8400 -0.5932 0.3010" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_0_2" type="box" pos="-0.8400 -0.5932 0.4760" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="strip_-1_0" type="box" pos="-0.8400 -0.5943 0.1540" size="0.1601 0.0014 0.0070" material="strip_mat" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_1_0" type="box" pos="-0.5075 -0.5932 0.1330" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_1_1" type="box" pos="-0.5075 -0.5932 0.3010" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_1_2" type="box" pos="-0.5075 -0.5932 0.4760" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="strip_-1_1" type="box" pos="-0.5075 -0.5943 0.1540" size="0.1601 0.0014 0.0070" material="strip_mat" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_2_0" type="box" pos="-0.1750 -0.5932 0.1330" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_2_1" type="box" pos="-0.1750 -0.5932 0.3010" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_2_2" type="box" pos="-0.1750 -0.5932 0.4760" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="strip_-1_2" type="box" pos="-0.1750 -0.5943 0.1540" size="0.1601 0.0014 0.0070" material="strip_mat" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_3_0" type="box" pos="0.1575 -0.5932 0.1330" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_3_1" type="box" pos="0.1575 -0.5932 0.3010" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_3_2" type="box" pos="0.1575 -0.5932 0.4760" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="strip_-1_3" type="box" pos="0.1575 -0.5943 0.1540" size="0.1601 0.0014 0.0070" material="strip_mat" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_4_0" type="box" pos="0.4900 -0.5932 0.1330" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_4_1" type="box" pos="0.4900 -0.5932 0.3010" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_4_2" type="box" pos="0.4900 -0.5932 0.4760" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="strip_-1_4" type="box" pos="0.4900 -0.5943 0.1540" size="0.1601 0.0014 0.0070" material="strip_mat" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_5_0" type="box" pos="0.8225 -0.5932 0.1330" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_5_1" type="box" pos="0.8225 -0.5932 0.3010" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="tag_-1_5_2" type="box" pos="0.8225 -0.5932 0.4760" size="0.0385 0.0014 0.0123" material="price_yellow" contype="0" conaffinity="0"/>
+    <geom name="strip_-1_5" type="box" pos="0.8225 -0.5943 0.1540" size="0.1601 0.0014 0.0070" material="strip_mat" contype="0" conaffinity="0"/>
+    <body name="chassis" pos="0 0 0">
+      <freejoint name="root"/>
+      <inertial pos="0 0 0.036" mass="0.45" diaginertia="0.00080 0.00225 0.00295"/>
+      <geom name="chassis_collision" type="box" pos="0 0 0.034" size="0.121 0.071 0.017" group="3" contype="1" conaffinity="1"/>
+      <geom name="vis_buggy_chassis_top" type="mesh" mesh="buggy_chassis_top" material="mat_buggy_top" contype="0" conaffinity="0"/>
+      <geom name="vis_buggy_chassis_bottom" type="mesh" mesh="buggy_chassis_bottom" material="mat_buggy_bottom" contype="0" conaffinity="0"/>
+      <geom name="vis_buggy_motors" type="mesh" mesh="buggy_motors" material="mat_buggy_motors" contype="0" conaffinity="0"/>
+      <geom name="vis_buggy_standoffs" type="mesh" mesh="buggy_standoffs" material="mat_buggy_standoffs" contype="0" conaffinity="0"/>
+      <geom name="vis_buggy_mounts" type="mesh" mesh="buggy_mounts" material="mat_buggy_mounts" contype="0" conaffinity="0"/>
+      <geom name="vis_buggy_steel" type="mesh" mesh="buggy_steel" material="mat_buggy_steel" contype="0" conaffinity="0"/>
+      <site name="imu_site" pos="-0.0039 0 0.052" size="0.0015"/>
+      <site name="lidar_site" pos="0.0991 0 0.070" size="0.0015"/>
+      <body name="front_left_wheel" pos="0.0586 0.0626 0.0336">
+        <joint name="front_left_joint" type="hinge" axis="0 1 0" damping="0.0015" frictionloss="0.0005" armature="0.00001"/>
+        <inertial pos="0 0 0" mass="0.055" diaginertia="0.0000186 0.0000310 0.0000186"/>
+        <geom name="front_left_wheel_col" type="cylinder" size="0.0336 0.0129" quat="0.7071068 0.7071068 0 0" group="3" contype="2" conaffinity="2" friction="0.35 0.005 0.0001"/>
+        <geom name="front_left_wheel_tire" type="mesh" mesh="buggy_wheel_left_tire" material="mat_buggy_tire" contype="0" conaffinity="0"/>
+        <geom name="front_left_wheel_rim" type="mesh" mesh="buggy_wheel_left_rim" material="mat_buggy_rim" contype="0" conaffinity="0"/>
+      </body>
+      <body name="front_right_wheel" pos="0.0586 -0.0626 0.0336">
+        <joint name="front_right_joint" type="hinge" axis="0 1 0" damping="0.0015" frictionloss="0.0005" armature="0.00001"/>
+        <inertial pos="0 0 0" mass="0.055" diaginertia="0.0000186 0.0000310 0.0000186"/>
+        <geom name="front_right_wheel_col" type="cylinder" size="0.0336 0.0129" quat="0.7071068 0.7071068 0 0" group="3" contype="2" conaffinity="2" friction="0.35 0.005 0.0001"/>
+        <geom name="front_right_wheel_tire" type="mesh" mesh="buggy_wheel_right_tire" material="mat_buggy_tire" contype="0" conaffinity="0"/>
+        <geom name="front_right_wheel_rim" type="mesh" mesh="buggy_wheel_right_rim" material="mat_buggy_rim" contype="0" conaffinity="0"/>
+      </body>
+      <body name="rear_left_wheel" pos="-0.0586 0.0626 0.0336">
+        <joint name="rear_left_joint" type="hinge" axis="0 1 0" damping="0.0015" frictionloss="0.0005" armature="0.00001"/>
+        <inertial pos="0 0 0" mass="0.055" diaginertia="0.0000186 0.0000310 0.0000186"/>
+        <geom name="rear_left_wheel_col" type="cylinder" size="0.0336 0.0129" quat="0.7071068 0.7071068 0 0" group="3" contype="2" conaffinity="2" friction="0.35 0.005 0.0001"/>
+        <geom name="rear_left_wheel_tire" type="mesh" mesh="buggy_wheel_left_tire" material="mat_buggy_tire" contype="0" conaffinity="0"/>
+        <geom name="rear_left_wheel_rim" type="mesh" mesh="buggy_wheel_left_rim" material="mat_buggy_rim" contype="0" conaffinity="0"/>
+      </body>
+      <body name="rear_right_wheel" pos="-0.0586 -0.0626 0.0336">
+        <joint name="rear_right_joint" type="hinge" axis="0 1 0" damping="0.0015" frictionloss="0.0005" armature="0.00001"/>
+        <inertial pos="0 0 0" mass="0.055" diaginertia="0.0000186 0.0000310 0.0000186"/>
+        <geom name="rear_right_wheel_col" type="cylinder" size="0.0336 0.0129" quat="0.7071068 0.7071068 0 0" group="3" contype="2" conaffinity="2" friction="0.35 0.005 0.0001"/>
+        <geom name="rear_right_wheel_tire" type="mesh" mesh="buggy_wheel_right_tire" material="mat_buggy_tire" contype="0" conaffinity="0"/>
+        <geom name="rear_right_wheel_rim" type="mesh" mesh="buggy_wheel_right_rim" material="mat_buggy_rim" contype="0" conaffinity="0"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="front_left_motor" joint="front_left_joint" gear="1" ctrlrange="-0.07 0.07"/>
+    <motor name="front_right_motor" joint="front_right_joint" gear="1" ctrlrange="-0.07 0.07"/>
+    <motor name="rear_left_motor" joint="rear_left_joint" gear="1" ctrlrange="-0.07 0.07"/>
+    <motor name="rear_right_motor" joint="rear_right_joint" gear="1" ctrlrange="-0.07 0.07"/>
+  </actuator>
+  <sensor>
+    <accelerometer name="imu_accel" site="imu_site"/>
+    <gyro name="imu_gyro" site="imu_site"/>
+    <framequat name="imu_quat" objtype="site" objname="imu_site"/>
+  </sensor>
+</mujoco>

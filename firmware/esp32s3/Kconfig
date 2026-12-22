@@ -1,0 +1,20 @@
+mainmenu "UDP encoder firmware"
+
+menu "UDP encoder configuration"
+
+config ENCODER_UDP_PORT
+	int "UDP port for encoder events"
+	default 5005
+	range 1 65535
+
+config ENCODER_WIFI_SSID
+	string "Wi-Fi SSID (leave empty for shell connection)"
+	default ""
+
+config ENCODER_WIFI_PSK
+	string "Wi-Fi PSK (leave empty for an open network or shell connection)"
+	default ""
+
+endmenu
+
+source "Kconfig.zephyr"

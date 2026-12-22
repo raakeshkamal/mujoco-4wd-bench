@@ -1,0 +1,13 @@
+/* Application-specific hardware settings for the N16R8 DevKitC variant. */
+
+&wifi {
+	status = "okay";
+};
+
+&flash0 {
+	reg = <0x0 DT_SIZE_M(16)>;
+};
+
+&psram0 {
+	status = "disabled";
+};
