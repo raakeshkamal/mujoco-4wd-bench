@@ -225,6 +225,9 @@ build, Wi-Fi configuration, and `encoder stats` verification command.
   100 Hz odometry report sender.
 - `docker/zephyr-lts/` — tracked Docker files for `zephyr-dev-lts:latest` and
   `build-image.sh` to rebuild it (`ZEPHYR_LTS` defaults to `~/Documents/zephyr-lts`).
+- `docker/zephyr-4.5-amp/` — second Docker setup (`zephyr-dev-4.5-amp:latest`)
+  for Zephyr 4.5.1 with octal PSRAM + Wi-Fi and dual-core AMP (`~/Documents/zephyr-4.5`,
+  SDK `1.0.1`). See `docker/zephyr-4.5-amp/README.md`.
 - `assets/buggy_4wd/bench.xml` — generated scene.
 - `assets/buggy_4wd/cad/4WD arduino buggy.stp` — source CAD.
 - `assets/buggy_4wd/assets/car/` — buggy STL groups.

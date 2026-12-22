@@ -1,0 +1,14 @@
+/* Verified on Zephyr v4.5.1 AMP sysbuild (16 MB flash, MCUboot layout).
+ * Apply this to BOTH the procpu app and the appcpu remote app so both
+ * agree on slot0_appcpu_partition (0xbc0000).
+ */
+&flash0 {
+	/delete-node/ partitions;
+};
+
+&flash0 {
+	reg = <0x0 DT_SIZE_M(16)>;
+	ranges = <0x0 0x0 DT_SIZE_M(16)>;
+};
+
+#include <espressif/partitions_0x0_amp_16M.dtsi>
