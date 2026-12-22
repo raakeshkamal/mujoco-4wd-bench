@@ -4,3 +4,4 @@ __pycache__/
 firmware/esp32s3/build/
 firmware/esp32s3/build-*/
 firmware/esp32s3/wifi.conf
+.pi/

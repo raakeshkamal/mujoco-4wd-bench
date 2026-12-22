@@ -108,6 +108,21 @@ From the repository root:
 The script mounts both the bench and `Documents/zephyr-lts` into the existing
 `zephyr-dev-lts:latest` image. All `west` commands run inside Docker.
 
+To rebuild that image from the tracked Docker files in this repo:
+
+```bash
+./docker/zephyr-lts/build-image.sh
+```
+
+`build-image.sh` reads `Dockerfile`, `entrypoint.sh`, and `sdk-env.sh` from
+`docker/zephyr-lts/`, and takes `requirements*.txt` from the Zephyr workspace in
+`ZEPHYR_LTS` (default `~/Documents/zephyr-lts`). Override the image tag with
+`ZEPHYR_IMAGE`:
+
+```bash
+ZEPHYR_IMAGE=zephyr-dev-lts:test ./docker/zephyr-lts/build-image.sh
+```
+
 For the connected COM/UART adapter, use the host-side RFC 2217 bridge:
 
 ```bash

@@ -223,6 +223,8 @@ build, Wi-Fi configuration, and `encoder stats` verification command.
 - `tests/test_sensors.py` — sensor codecs, rate, drift, and lap-structure tests.
 - `firmware/esp32s3/` — Zephyr UDP receiver, four semaphore consumers, and the
   100 Hz odometry report sender.
+- `docker/zephyr-lts/` — tracked Docker files for `zephyr-dev-lts:latest` and
+  `build-image.sh` to rebuild it (`ZEPHYR_LTS` defaults to `~/Documents/zephyr-lts`).
 - `assets/buggy_4wd/bench.xml` — generated scene.
 - `assets/buggy_4wd/cad/4WD arduino buggy.stp` — source CAD.
 - `assets/buggy_4wd/assets/car/` — buggy STL groups.
