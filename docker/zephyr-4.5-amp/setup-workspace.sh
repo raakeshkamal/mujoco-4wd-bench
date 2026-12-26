@@ -11,14 +11,14 @@ set -euo pipefail
 ZEPHYR_AMP="${ZEPHYR_AMP:-$HOME/Documents/zephyr-4.5}"
 ZEPHYR_TAG="${ZEPHYR_TAG:-v4.5.1}"
 # Used only to run west and Linux SDK setup.sh before the new image exists.
-BOOTSTRAP_IMAGE="${ZEPHYR_BOOTSTRAP_IMAGE:-zephyr-dev-lts:latest}"
+BOOTSTRAP_IMAGE="${ZEPHYR_BOOTSTRAP_IMAGE:-zephyr-dev-4.5-amp:latest}"
 
 mkdir -p "$ZEPHYR_AMP/sdk"
 ZEPHYR_AMP="$(cd "$ZEPHYR_AMP" && pwd)"
 WS="$ZEPHYR_AMP/zephyrproject"
 
 if ! docker image inspect "$BOOTSTRAP_IMAGE" >/dev/null 2>&1; then
-  printf 'Bootstrap image %s is missing. Build docker/zephyr-lts first.\n' "$BOOTSTRAP_IMAGE" >&2
+  printf 'Bootstrap image %s is missing. Build docker/zephyr-4.5-amp first.\n' "$BOOTSTRAP_IMAGE" >&2
   exit 1
 fi
 
@@ -78,6 +78,9 @@ if [[ ! -d "$SDK_REL_DIR/gnu/xtensa-espressif_esp32s3_zephyr-elf" ]] || \
   echo "Installing xtensa-espressif_esp32s3_zephyr-elf toolchain and Linux host tools inside container..."
   lts_exec "cd /work/sdk/zephyr-sdk-$SDK_VER && ./setup.sh -t xtensa-espressif_esp32s3_zephyr-elf -h"
 fi
+
+echo "=== 5. Apply ESP32-S3 AMP + PSRAM fixes to the Zephyr tree ==="
+"$SCRIPT_DIR/apply-patches.sh"
 
 echo "=== Workspace and SDK ready ==="
 echo "Next steps:"

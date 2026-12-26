@@ -95,6 +95,55 @@ Tested build command (builds all three images: `mcuboot`, `ipm_esp32`, `ipm_esp3
   -S espressif-flash-16M
 ```
 
+## Hardware-verified: AMP + octal PSRAM + Wi-Fi on ESP32-S3 N16R8
+
+Tested on a real ESP32-S3 DevKitC N16R8 (16 MB flash, 8 MB octal PSRAM, Zephyr 4.5.1 + SDK 1.0.1). The self-test firmware lives in `firmware/esp32s3_amp_selftest/`:
+
+- Core 0 (PROCPU): `esp_psram_get_size()` + 4 MB write/read pattern test from the PSRAM heap, Wi-Fi scan, connect to the SSID/PSK from `firmware/esp32s3/wifi.conf` (the app pulls that gitignored file in automatically when it exists), DHCP, then IPM ping-pong to core 1.
+- Core 1 (APPCPU): IPM responder.
+
+Build and flash:
+
+```bash
+./docker/zephyr-4.5-amp/west.sh build --pristine --sysbuild \
+  -b esp32s3_devkitc/esp32s3/procpu \
+  -d /work/scratch/amp-selftest-build \
+  /bench/firmware/esp32s3_amp_selftest \
+  -S espressif-flash-16M
+
+./docker/zephyr-4.5-amp/flash-amp.sh "$HOME/Documents/zephyr-4.5/scratch/amp-selftest-build"
+```
+
+`flash-amp.sh` runs esptool on the host (Docker cannot attach `/dev/cu.*`) and flashes mcuboot, PROCPU and APPCPU together. Expected console output:
+
+```
+=== AMP + OCTAL PSRAM + WIFI TEST (Zephyr 4.5.1) ===
+PSRAM: esp_psram_get_size() = 8388608 bytes
+PSRAM: alloc 4194304 bytes at 0x3c086198 OK
+PSRAM: pattern check over 4194304 bytes -> 0 errors [PASS]
+IPM: ipm0 ready
+WIFI: scan done: 19 APs seen, target SSID seen=1
+WIFI: DHCP bound
+WIFI: DHCP: IPv4 = 192.168.0.200
+WIFI: connected + DHCP OK
+IPM: PRO -> APP 'ping 1'
+IPM: APP -> PRO 'pong 1 from APP_CPU ticks ...'
+```
+
+### Required Zephyr 4.5.1 patches
+
+Two bugs break AMP when PSRAM is in use. `setup-workspace.sh` (and `apply-patches.sh` on its own) applies `patches/` to the workspace copy of Zephyr; they are not in v4.5.1 upstream:
+
+1. `0001-esp32s3-write-back-dcache-before-appcpu-rom-map.patch` — from upstream PR #121965. `esp_appcpu_image_load()` calls `map_rom_segments(1, &rom)`, which disables the cache without writing back dirty DCache lines, so dirty PSRAM data (the `sys_heap` header) is lost. Fix: `Cache_WriteBack_All()` with interrupts locked around the remap. Without it the PSRAM heap is corrupted as soon as the APPCPU is started.
+2. `0002-esp32s3-appcpu-skip-rom-remap.patch` — the APPCPU image's own boot calls `map_rom_segments(0, &map)`, which calls `mmu_hal_unmap_all()`. ESP32-S3 has one shared MMU table, so this wipes the PROCPU's flash and PSRAM mappings. The PROCPU already mapped the APPCPU's ROM segments (`map_rom_segments(1, &rom)`) before starting it, so skip the remap in the APPCPU build.
+
+### Other 4.5.1 details found on hardware
+
+- DHCP uses the net stack (`CONFIG_NET_DHCPV4=y`); there is no `CONFIG_ESP32_WIFI_STA_AUTO_DHCPV4` in 4.x.
+- One `net_mgmt_event_callback` per layer: net_mgmt 4.5.1 matches the event layer code, so register one callback for `NET_EVENT_WIFI_*` and a separate one for `NET_EVENT_IPV4_DHCP_BOUND`. A combined mask silently receives nothing.
+- `CONFIG_SYSTEM_WORKQUEUE_STACK_SIZE=6144`: the Wi-Fi connect/DHCP event path runs partly on the system workqueue and overflows the default stack otherwise.
+- `CONFIG_ESP_SPIRAM_HEAP_SIZE` (6 MB in the self-test) sizes the PSRAM heap window; allocate from it with `shared_multi_heap_alloc(SMH_REG_ATTR_EXTERNAL, ...)`.
+
 ## Note on porting the existing firmware from 3.7.2 to 4.5.1
 
 The current C firmware targets Zephyr 3.7.2. When we checked it against `v4.5.1`,

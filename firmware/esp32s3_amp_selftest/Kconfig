@@ -1,0 +1,15 @@
+mainmenu "ESP32-S3 AMP + PSRAM + Wi-Fi self-test"
+
+menu "Wi-Fi credentials"
+
+config ENCODER_WIFI_SSID
+	string "Wi-Fi SSID"
+	default ""
+
+config ENCODER_WIFI_PSK
+	string "Wi-Fi PSK"
+	default ""
+
+endmenu
+
+source "Kconfig.zephyr"

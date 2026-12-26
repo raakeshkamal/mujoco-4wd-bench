@@ -1,0 +1,9 @@
+/* N16R8: 8 MB octal PSRAM */
+&psram0 {
+	status = "okay";
+	size = <DT_SIZE_M(8)>;
+};
+
+&ipm0 {
+	status = "okay";
+};

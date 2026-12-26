@@ -1,0 +1,21 @@
+diff --git a/soc/espressif/common/loader.c b/soc/espressif/common/loader.c
+index 1225c8f429b..41183ff4110 100644
+--- a/soc/espressif/common/loader.c
++++ b/soc/espressif/common/loader.c
+@@ -367,7 +367,16 @@ static void boot_start(void)
+ 	soc_random_enable();
+ 
+ #if defined(CONFIG_ESP_SIMPLE_BOOT) || defined(CONFIG_BOOTLOADER_MCUBOOT)
++#if !defined(CONFIG_SOC_ESP32S3_APPCPU)
+ 	map_rom_segments(0, &map);
++#else
++	/*
++	 * APPCPU image: the PROCPU already mapped our ROM segments via
++	 * map_rom_segments(1, &rom) before starting this core. ESP32-S3 has one
++	 * shared MMU table, so calling map_rom_segments(0, ...) here would unmap
++	 * the PROCPU's flash and PSRAM mappings.
++	 */
++#endif
+ 
+ #if defined(CONFIG_RISCV) && defined(CONFIG_THREAD_LOCAL_STORAGE)
+ 	/* Load the boot TLS initializers now that flash rodata is mapped. */
