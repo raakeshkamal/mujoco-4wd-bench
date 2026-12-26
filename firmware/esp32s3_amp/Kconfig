@@ -15,6 +15,20 @@ config ENCODER_WIFI_PSK
 	string "Wi-Fi PSK (leave empty for an open network or shell connection)"
 	default ""
 
+config APP_FOTA_URL
+	string "Image URL polled for automatic HTTP updates (empty = manual fota shell only)"
+	default ""
+
+config APP_FOTA_POLL_SECONDS
+	int "Seconds between automatic HTTP update checks"
+	default 15
+	range 5 3600
+
+config APP_FOTA_AUTO_CONFIRM_SECONDS
+	int "Seconds after network is up before a test image is auto-confirmed"
+	default 20
+	range 0 600
+
 endmenu
 
 source "Kconfig.zephyr"

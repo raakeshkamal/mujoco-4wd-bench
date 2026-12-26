@@ -4,4 +4,5 @@ __pycache__/
 firmware/esp32s3/build/
 firmware/esp32s3/build-*/
 firmware/esp32s3/wifi.conf
+firmware/esp32s3_amp/fota.conf
 .pi/

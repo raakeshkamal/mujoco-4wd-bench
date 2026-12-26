@@ -5,6 +5,11 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../esp32s3/wifi.conf)
   list(APPEND EXTRA_CONF_FILE ${CMAKE_CURRENT_SOURCE_DIR}/../esp32s3/wifi.conf)
 endif()
 
+# Optional local HTTP FOTA URL config (ignored by git).
+if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/fota.conf)
+  list(APPEND EXTRA_CONF_FILE ${CMAKE_CURRENT_SOURCE_DIR}/fota.conf)
+endif()
+
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 
 project(esp32s3_amp)

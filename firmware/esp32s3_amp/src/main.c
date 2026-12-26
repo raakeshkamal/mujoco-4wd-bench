@@ -1,5 +1,6 @@
 #include <errno.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <zephyr/kernel.h>
@@ -13,6 +14,10 @@
 #include <sys/socket.h>
 #include <zephyr/net/wifi_mgmt.h>
 #include <zephyr/posix/unistd.h>
+#include <zephyr/sys/byteorder.h>
+#include <zephyr/sys/reboot.h>
+#include <zephyr/dfu/mcuboot.h>
+#include <zephyr/mgmt/fota_http.h>
 
 #include "encoder.h"
 #include "imu.h"
@@ -117,6 +122,7 @@ static void remember_odom_peer(const struct sockaddr_in *source)
  * IPv4 DHCP events (L3) must use separate callbacks. */
 static struct net_mgmt_event_callback network_callback;
 static struct net_mgmt_event_callback ipv4_callback;
+static K_SEM_DEFINE(net_ready_sem, 0, 1);
 
 static void network_event_handler(struct net_mgmt_event_callback *callback,
 				  uint64_t event, struct net_if *iface)
@@ -149,6 +155,7 @@ static void ipv4_event_handler(struct net_mgmt_event_callback *callback,
 
 	if (event == NET_EVENT_IPV4_DHCP_BOUND) {
 		print_ipv4_address(iface);
+		k_sem_give(&net_ready_sem);
 	}
 }
 
@@ -356,6 +363,260 @@ static void connect_configured_wifi(void)
 	}
 }
 
+/* ------------------------------------------------------------------ */
+/* HTTP FOTA (MCUboot dual bank, swap-using-offset)                    */
+/* ------------------------------------------------------------------ */
+
+#define FOTA_THREAD_STACK_SIZE 8192
+#define FOTA_THREAD_PRIORITY K_PRIO_PREEMPT(10)
+
+static struct k_thread fota_thread;
+static K_THREAD_STACK_DEFINE(fota_stack, FOTA_THREAD_STACK_SIZE);
+static K_SEM_DEFINE(fota_done_sem, 0, 1);
+static int fota_download_result;
+
+struct fota_url_parts {
+	char host[64];
+	char path[192];
+	uint16_t port;
+};
+
+static int fota_parse_url(const char *url, struct fota_url_parts *out)
+{
+	const char *p;
+	const char *slash;
+	const char *colon;
+	size_t host_len;
+	size_t name_len;
+
+	if (strncmp(url, "http://", 7) != 0) {
+		return -ENOTSUP;
+	}
+	p = url + 7;
+	slash = strchr(p, '/');
+	if (slash == NULL) {
+		return -EINVAL;
+	}
+	host_len = (size_t)(slash - p);
+	colon = memchr(p, ':', host_len);
+	name_len = colon != NULL ? (size_t)(colon - p) : host_len;
+	if (name_len == 0 || name_len >= sizeof(out->host)) {
+		return -EINVAL;
+	}
+	memcpy(out->host, p, name_len);
+	out->host[name_len] = '\0';
+	out->port = 80;
+	if (colon != NULL) {
+		out->port = (uint16_t)strtoul(colon + 1, NULL, 10);
+	}
+	if (strlen(slash) >= sizeof(out->path)) {
+		return -EINVAL;
+	}
+	strcpy(out->path, slash);
+	return 0;
+}
+
+/* Fetch the first bytes of the image over HTTP and read the MCUboot
+ * header, so the image is only downloaded when the server has a newer
+ * version. IPv4 literal hosts only. */
+static int fota_peek_remote(const char *url, struct mcuboot_img_sem_ver *ver,
+			    uint32_t *img_size)
+{
+	struct fota_url_parts u;
+	struct sockaddr_in addr = {0};
+	struct timeval tv = { .tv_sec = 5, .tv_usec = 0 };
+	uint8_t buf[1024];
+	size_t len = 0;
+	size_t header_end = 0;
+	char req[320];
+	int req_len;
+	int fd;
+	int rc;
+
+	rc = fota_parse_url(url, &u);
+	if (rc != 0) {
+		return rc;
+	}
+	addr.sin_family = AF_INET;
+	addr.sin_port = htons(u.port);
+	if (net_addr_pton(AF_INET, u.host, &addr.sin_addr) != 0) {
+		return -EINVAL;
+	}
+
+	fd = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+	if (fd < 0) {
+		return -errno;
+	}
+	zsock_setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+	if (connect(fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
+		rc = -errno;
+		close(fd);
+		return rc;
+	}
+	req_len = snprintk(req, sizeof(req),
+			   "GET %s HTTP/1.0\r\nHost: %s\r\nConnection: close\r\n\r\n",
+			   u.path, u.host);
+	if (send(fd, req, req_len, 0) != req_len) {
+		close(fd);
+		return -EIO;
+	}
+
+	rc = 0;
+	while (len < sizeof(buf)) {
+		ssize_t n = recv(fd, buf + len, sizeof(buf) - len, 0);
+
+		if (n <= 0) {
+			rc = -EIO;
+			break;
+		}
+		len += (size_t)n;
+		if (header_end == 0) {
+			for (size_t i = 0; i + 3 < len; i++) {
+				if (buf[i] == '\r' && buf[i + 1] == '\n' &&
+				    buf[i + 2] == '\r' && buf[i + 3] == '\n') {
+					header_end = i + 4;
+					break;
+				}
+			}
+		}
+		if (header_end != 0 && len >= header_end + 32) {
+			break;
+		}
+	}
+	close(fd);
+	if (rc != 0 || header_end == 0 || len < header_end + 32) {
+		return rc != 0 ? rc : -EBADMSG;
+	}
+
+	if (memcmp(buf, "HTTP/1.", 7) != 0) {
+		return -EBADMSG;
+	}
+	char *sp = memchr(buf, ' ', header_end);
+	if (sp == NULL || strtol(sp + 1, NULL, 10) != 200) {
+		return -EBADMSG;
+	}
+
+	const uint8_t *body = buf + header_end;
+
+	if (sys_get_le32(body) != 0x96f3b83dU) { /* MCUboot image magic */
+		return -ENOEXEC;
+	}
+	*img_size = sys_get_le32(body + 12);
+	ver->major = body[20];
+	ver->minor = body[21];
+	ver->revision = sys_get_le16(body + 22);
+	ver->build_num = sys_get_le32(body + 24);
+	return 0;
+}
+
+static bool fota_version_newer(const struct mcuboot_img_sem_ver *a,
+			       const struct mcuboot_img_sem_ver *b)
+{
+	if (a->major != b->major) {
+		return a->major > b->major;
+	}
+	if (a->minor != b->minor) {
+		return a->minor > b->minor;
+	}
+	if (a->revision != b->revision) {
+		return a->revision > b->revision;
+	}
+	return a->build_num > b->build_num;
+}
+
+static int fota_progress_last_pct;
+
+static void fota_progress_cb(const struct fota_http_progress *p, void *user_data)
+{
+	int pct;
+
+	ARG_UNUSED(user_data);
+	if (p->total == 0) {
+		return;
+	}
+	pct = (int)(p->written * 100 / p->total);
+	if (pct >= fota_progress_last_pct + 25) {
+		fota_progress_last_pct = pct - (pct % 25);
+		LOG_INF("FOTA: %d%% (%zu/%zu bytes)", pct, p->written, p->total);
+	}
+}
+
+static void fota_done_cb(int result, void *user_data)
+{
+	ARG_UNUSED(user_data);
+	fota_download_result = result;
+	k_sem_give(&fota_done_sem);
+}
+
+static void fota_auto_thread(void *a, void *b, void *c)
+{
+	const char *url = CONFIG_APP_FOTA_URL;
+	struct mcuboot_img_header running;
+
+	ARG_UNUSED(a);
+	ARG_UNUSED(b);
+	ARG_UNUSED(c);
+
+	if (strlen(url) == 0) {
+		return;
+	}
+
+	/* Wait for DHCP bound. */
+	k_sem_take(&net_ready_sem, K_FOREVER);
+
+	if (fota_http_confirm_pending()) {
+		LOG_INF("FOTA: running a test image, confirming in %d s",
+			CONFIG_APP_FOTA_AUTO_CONFIRM_SECONDS);
+		k_sleep(K_SECONDS(CONFIG_APP_FOTA_AUTO_CONFIRM_SECONDS));
+		int rc = fota_http_confirm(0);
+
+		LOG_INF("FOTA: running image confirmed (%d)", rc);
+	}
+	if (boot_read_bank_header(boot_fetch_active_slot(), &running, sizeof(running)) != 0) {
+		LOG_WRN("FOTA: cannot read running image header");
+		return;
+	}
+
+	while (true) {
+		struct mcuboot_img_sem_ver remote;
+		uint32_t remote_size = 0;
+		int rc = fota_peek_remote(url, &remote, &remote_size);
+
+		if (rc != 0) {
+			LOG_WRN("FOTA: version check failed (%d)", rc);
+		} else if (fota_version_newer(&remote, &running.h.v1.sem_ver)) {
+			struct fota_http_download_params params = {
+				.url = url,
+				.progress_cb = fota_progress_cb,
+			};
+
+			LOG_INF("FOTA: server has %u.%u.%u+%u (%u bytes), running %u.%u.%u+%u",
+				remote.major, remote.minor, remote.revision, remote.build_num,
+				remote_size,
+				running.h.v1.sem_ver.major, running.h.v1.sem_ver.minor,
+				running.h.v1.sem_ver.revision, running.h.v1.sem_ver.build_num);
+
+			k_sem_reset(&fota_done_sem);
+			fota_progress_last_pct = 0;
+			rc = fota_http_download_async(&params, fota_done_cb);
+			if (rc == 0) {
+				k_sem_take(&fota_done_sem, K_FOREVER);
+				rc = fota_download_result;
+			}
+			if (rc == 0) {
+				rc = fota_http_apply(0, false);
+			}
+			if (rc == 0) {
+				LOG_INF("FOTA: applied, rebooting into the new image");
+				k_sleep(K_MSEC(1000));
+				sys_reboot(SYS_REBOOT_COLD);
+			}
+			LOG_ERR("FOTA: update failed (%d)", rc);
+		}
+		k_sleep(K_SECONDS(CONFIG_APP_FOTA_POLL_SECONDS));
+	}
+}
+
 int main(void)
 {
 	encoder_init();
@@ -385,8 +646,11 @@ int main(void)
 			NULL, NULL, NULL, UDP_PRIORITY, 0, K_NO_WAIT);
 	k_thread_create(&odom_thread, odom_stack, ODOM_STACK_SIZE, odom_sender,
 			NULL, NULL, NULL, ODOM_PRIORITY, 0, K_NO_WAIT);
+	k_thread_create(&fota_thread, fota_stack, FOTA_THREAD_STACK_SIZE, fota_auto_thread,
+			NULL, NULL, NULL, FOTA_THREAD_PRIORITY, 0, K_NO_WAIT);
 	connect_configured_wifi();
 
+	LOG_INF("Firmware version %s", CONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION);
 	LOG_INF("Encoder firmware ready; use 'encoder stats', 'imu stats', 'lidar stats'");
 	while (true) {
 		if (k_sem_take(&appcpu_msg_sem, K_SECONDS(1)) == 0) {
